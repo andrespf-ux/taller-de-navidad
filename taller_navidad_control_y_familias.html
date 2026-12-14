@@ -1,0 +1,2377 @@
+<!DOCTYPE html>
+<html lang="es-CL" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taller Navidad - Control y Familias</title>
+    <style>
+        /* =====================================================================
+           1. TEMAS (MODO OSCURO POR DEFECTO + MODO CLARO)
+           ===================================================================== */
+        :root,
+        :root[data-theme="dark"] {
+            --bg-app: #080c10;
+            --bg-elevated: #111822;
+            --bg-card: #151e2b;
+            --bg-input: #0c1219;
+            --bg-hover: #1d293a;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --text-soft: #cbd5e1;
+            --border: rgba(148, 163, 184, 0.18);
+            --border-strong: rgba(148, 163, 184, 0.34);
+
+            --emerald: #10b981;
+            --emerald-dark: #059669;
+            --emerald-soft: rgba(16, 185, 129, 0.16);
+            --emerald-border: rgba(16, 185, 129, 0.45);
+
+            --amber: #f59e0b;
+            --amber-dark: #d97706;
+            --amber-soft: rgba(245, 158, 11, 0.16);
+            --amber-border: rgba(245, 158, 11, 0.45);
+
+            --sky: #38bdf8;
+            --sky-dark: #0284c7;
+            --sky-soft: rgba(56, 189, 248, 0.16);
+            --sky-border: rgba(56, 189, 248, 0.45);
+
+            --crimson: #ef4444;
+            --crimson-soft: rgba(239, 68, 68, 0.16);
+            --crimson-border: rgba(239, 68, 68, 0.45);
+
+            --shadow-card: 0 10px 26px rgba(0, 0, 0, 0.38);
+            --shadow-modal: 0 22px 52px rgba(0, 0, 0, 0.7);
+            --backdrop: rgba(2, 6, 12, 0.78);
+        }
+
+        :root[data-theme="light"] {
+            --bg-app: #f2f5f4;
+            --bg-elevated: #ffffff;
+            --bg-card: #ffffff;
+            --bg-input: #f8fafc;
+            --bg-hover: #f1f5f9;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --text-soft: #334155;
+            --border: rgba(15, 23, 42, 0.12);
+            --border-strong: rgba(15, 23, 42, 0.25);
+
+            --emerald: #059669;
+            --emerald-dark: #047857;
+            --emerald-soft: rgba(5, 150, 105, 0.12);
+            --emerald-border: rgba(5, 150, 105, 0.36);
+
+            --amber: #d97706;
+            --amber-dark: #b45309;
+            --amber-soft: rgba(217, 119, 6, 0.13);
+            --amber-border: rgba(217, 119, 6, 0.36);
+
+            --sky: #0284c7;
+            --sky-dark: #0369a1;
+            --sky-soft: rgba(2, 132, 199, 0.12);
+            --sky-border: rgba(2, 132, 199, 0.36);
+
+            --crimson: #dc2626;
+            --crimson-soft: rgba(220, 38, 38, 0.11);
+            --crimson-border: rgba(220, 38, 38, 0.36);
+
+            --shadow-card: 0 6px 18px rgba(15, 23, 42, 0.06);
+            --shadow-modal: 0 20px 44px rgba(15, 23, 42, 0.22);
+            --backdrop: rgba(15, 23, 42, 0.54);
+        }
+
+        /* =====================================================================
+           2. BASE VERTICAL MOBILE-FIRST
+           ===================================================================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+            line-height: 1.45;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .mobile-shell {
+            width: 100%;
+            max-width: 520px;
+            margin: 0 auto;
+            min-height: 100vh;
+            padding: 14px 12px 72px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* =====================================================================
+           3. TARJETAS, ENCABEZADOS, FORMULARIOS Y BOTONES
+           ===================================================================== */
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 16px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .hero-header {
+            background: linear-gradient(160deg, var(--bg-card) 0%, var(--bg-elevated) 100%);
+            border: 1px solid var(--border-strong);
+            border-top: 3px solid var(--emerald);
+            border-radius: 20px;
+            padding: 16px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .hero-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .hero-title {
+            margin: 0;
+            font-size: 1.22rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-sub {
+            margin: 4px 0 0;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .hero-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .icon-btn {
+            height: 40px;
+            min-width: 40px;
+            padding: 0 11px;
+            border-radius: 12px;
+            border: 1px solid var(--border-strong);
+            background-color: var(--bg-input);
+            color: var(--text-main);
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+        }
+
+        .icon-btn:hover {
+            background-color: var(--bg-hover);
+            border-color: var(--emerald);
+        }
+
+        .icon-btn:active {
+            transform: scale(0.96);
+        }
+
+        .card-title {
+            margin: 0 0 12px;
+            font-size: 1rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .field {
+            margin-bottom: 12px;
+        }
+
+        .field:last-child {
+            margin-bottom: 0;
+        }
+
+        .label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-soft);
+        }
+
+        .input,
+        .select,
+        .textarea {
+            width: 100%;
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+            padding: 11px 13px;
+            font-size: 0.94rem;
+            font-family: inherit;
+            color: var(--text-main);
+            background-color: var(--bg-input);
+            outline: none;
+            transition: border-color 0.14s ease, box-shadow 0.14s ease;
+        }
+
+        .input:focus,
+        .select:focus,
+        .textarea:focus {
+            border-color: var(--emerald);
+            box-shadow: 0 0 0 3px var(--emerald-soft);
+        }
+
+        .textarea {
+            min-height: 74px;
+            resize: vertical;
+        }
+
+        .btn {
+            border: 1px solid transparent;
+            border-radius: 12px;
+            padding: 11px 14px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        .btn-sm {
+            padding: 7px 10px;
+            font-size: 0.8rem;
+            border-radius: 10px;
+        }
+
+        .btn-emerald {
+            background-color: var(--emerald);
+            color: #052015;
+            border-color: var(--emerald-dark);
+        }
+
+        .btn-emerald:hover {
+            background-color: var(--emerald-dark);
+            color: #ffffff;
+        }
+
+        .btn-amber {
+            background-color: var(--amber-soft);
+            color: var(--amber);
+            border-color: var(--amber-border);
+        }
+
+        .btn-amber:hover {
+            background-color: var(--amber);
+            color: #111827;
+        }
+
+        .btn-crimson {
+            background-color: var(--crimson-soft);
+            color: var(--crimson);
+            border-color: var(--crimson-border);
+        }
+
+        .btn-crimson:hover {
+            background-color: var(--crimson);
+            color: #ffffff;
+        }
+
+        .btn-ghost {
+            background-color: var(--bg-input);
+            color: var(--text-soft);
+            border-color: var(--border-strong);
+        }
+
+        .btn-ghost:hover {
+            background-color: var(--bg-hover);
+            color: var(--text-main);
+        }
+
+        .check-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.84rem;
+            color: var(--text-soft);
+            margin: 10px 0 14px;
+            cursor: pointer;
+        }
+
+        .check-row input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--emerald);
+            cursor: pointer;
+        }
+
+        /* =====================================================================
+           4. PESTAÑAS, CHIPS DE ESTADO Y AVISOS
+           ===================================================================== */
+        .segmented {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 5px;
+        }
+
+        .seg-btn {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            background: transparent;
+            color: var(--text-muted);
+            transition: all 0.14s ease;
+        }
+
+        .seg-btn.active {
+            background-color: var(--emerald);
+            color: #052015;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border: 1px solid var(--border);
+            background-color: var(--bg-input);
+            color: var(--text-muted);
+        }
+
+        .chip.arrived {
+            background-color: var(--emerald-soft);
+            border-color: var(--emerald-border);
+            color: var(--emerald);
+        }
+
+        .chip.snack {
+            background-color: var(--amber-soft);
+            border-color: var(--amber-border);
+            color: var(--amber);
+        }
+
+        .chip.left {
+            background-color: var(--sky-soft);
+            border-color: var(--sky-border);
+            color: var(--sky);
+        }
+
+        .notice {
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 0.84rem;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            background-color: var(--bg-input);
+            color: var(--text-soft);
+        }
+
+        .notice.danger {
+            background-color: var(--crimson-soft);
+            border-color: var(--crimson-border);
+            color: var(--text-main);
+        }
+
+        .notice.warn {
+            background-color: var(--amber-soft);
+            border-color: var(--amber-border);
+            color: var(--text-main);
+        }
+
+        .notice.ok {
+            background-color: var(--emerald-soft);
+            border-color: var(--emerald-border);
+            color: var(--text-main);
+        }
+
+        /* =====================================================================
+           5. LISTA VERTICAL DEL ADMINISTRADOR
+           ===================================================================== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .stat-box {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 9px 8px;
+            text-align: center;
+        }
+
+        .stat-num {
+            font-size: 1.15rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stat-lbl {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .filter-btn {
+            border: 1px solid var(--border-strong);
+            background-color: var(--bg-input);
+            color: var(--text-soft);
+            border-radius: 10px;
+            padding: 8px 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .filter-btn.active {
+            background-color: var(--emerald-soft);
+            border-color: var(--emerald);
+            color: var(--emerald);
+        }
+
+        .kid-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 13px 14px;
+            border-bottom: 1px solid var(--border);
+            transition: background-color 0.14s ease;
+        }
+
+        .kid-item:last-child {
+            border-bottom: none;
+        }
+
+        .kid-item.present {
+            background-color: rgba(16, 185, 129, 0.05);
+        }
+
+        .kid-tap {
+            flex: 1;
+            min-width: 0;
+            cursor: pointer;
+        }
+
+        .kid-tap:hover .kid-title {
+            color: var(--emerald);
+            text-decoration: underline;
+        }
+
+        .kid-title {
+            font-size: 0.98rem;
+            font-weight: 800;
+        }
+
+        .kid-sub {
+            margin-top: 3px;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .kid-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .arrived-btn {
+            min-width: 82px;
+            padding: 10px 10px;
+            border-radius: 11px;
+            border: 1px solid var(--emerald-border);
+            background-color: var(--emerald-soft);
+            color: var(--emerald);
+            font-size: 0.84rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .arrived-btn.done {
+            background-color: var(--emerald);
+            color: #052015;
+            border-color: var(--emerald-dark);
+        }
+
+        .quick-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            border: 1px solid var(--border-strong);
+            background-color: var(--bg-input);
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+        }
+
+        .quick-icon.snack-on {
+            background-color: var(--amber-soft);
+            border-color: var(--amber);
+            color: var(--amber);
+        }
+
+        .quick-icon.left-on {
+            background-color: var(--sky-soft);
+            border-color: var(--sky);
+            color: var(--sky);
+        }
+
+        /* =====================================================================
+           6. TIMER DE ESTACIONES
+           ===================================================================== */
+        .timer-center {
+            text-align: center;
+        }
+
+        .timer-digits {
+            font-size: 3.4rem;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            color: var(--emerald);
+            margin: 12px 0;
+        }
+
+        .timer-digits.warn {
+            color: var(--amber);
+        }
+
+        .timer-digits.done {
+            color: var(--crimson);
+        }
+
+        .preset-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 7px;
+            margin-bottom: 14px;
+        }
+
+        /* =====================================================================
+           7. MODALES Y TOAST
+           ===================================================================== */
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background-color: var(--backdrop);
+            z-index: 80;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        @media (min-width: 540px) {
+            .modal-bg {
+                align-items: center;
+                padding: 16px;
+            }
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-strong);
+            border-radius: 22px 22px 0 0;
+            padding: 18px 16px 26px;
+            box-shadow: var(--shadow-modal);
+        }
+
+        @media (min-width: 540px) {
+            .modal-box {
+                border-radius: 22px;
+                padding: 20px;
+            }
+        }
+
+        .modal-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-heading {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 800;
+        }
+
+        .gear-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 14px;
+        }
+
+        .gear-tab {
+            border: none;
+            border-radius: 9px;
+            padding: 8px 4px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            cursor: pointer;
+            background: transparent;
+            color: var(--text-muted);
+        }
+
+        .gear-tab.active {
+            background-color: var(--emerald);
+            color: #052015;
+        }
+
+        .list-line {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .list-line:last-child {
+            border-bottom: none;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--bg-elevated);
+            color: var(--text-main);
+            border: 1px solid var(--emerald);
+            border-radius: 999px;
+            padding: 10px 18px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            z-index: 120;
+            max-width: 92vw;
+            text-align: center;
+            box-shadow: var(--shadow-modal);
+        }
+
+        .empty {
+            padding: 28px 16px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-shell">
+
+        <!-- =================================================================
+             1. PANTALLA DE INICIO (FAMILIAS / ADMINISTRADOR)
+             ================================================================= -->
+        <section id="auth-screen" style="display: flex; flex-direction: column; gap: 14px;">
+            <header class="hero-header">
+                <div class="hero-top">
+                    <div>
+                        <h1 class="hero-title">🎄 Taller Navidad - Control y Familias</h1>
+                        <p class="hero-sub" id="auth-sync-sub">Conectando a la nube...</p>
+                    </div>
+                    <div class="hero-actions">
+                        <button type="button" class="icon-btn" id="theme-btn-auth" onclick="toggleTheme()">
+                            ☀️ Claro
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="card">
+                <div class="segmented" style="margin-bottom: 16px;">
+                    <button type="button" class="seg-btn active" id="tab-auth-family" onclick="switchAuthTab('family')">
+                        👨‍👩‍👧 Familias
+                    </button>
+                    <button type="button" class="seg-btn" id="tab-auth-admin" onclick="switchAuthTab('admin')">
+                        🔐 Administrador
+                    </button>
+                </div>
+
+                <!-- Ingreso Familias -->
+                <form id="form-family-login" onsubmit="onFamilyLogin(event)">
+                    <div class="field">
+                        <label class="label" for="fam-search-input">Buscar familia</label>
+                        <input
+                            type="search"
+                            id="fam-search-input"
+                            class="input"
+                            placeholder="Escribe para filtrar tu familia..."
+                            oninput="renderFamilySelect()"
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label class="label" for="fam-select">Elige tu familia</label>
+                        <select id="fam-select" class="select" required></select>
+                    </div>
+
+                    <div class="field">
+                        <label class="label" for="fam-pass-input">Clave de tu familia</label>
+                        <input
+                            type="password"
+                            id="fam-pass-input"
+                            class="input"
+                            required
+                            placeholder="Ingresa tu clave"
+                        >
+                    </div>
+
+                    <label class="check-row">
+                        <input type="checkbox" id="fam-remember-check" checked>
+                        <span>Recordar sesión en este celular</span>
+                    </label>
+
+                    <div id="fam-login-err" class="notice danger hidden"></div>
+
+                    <button type="submit" class="btn btn-emerald btn-full">
+                        Entrar a mi perfil familiar
+                    </button>
+                </form>
+
+                <!-- Ingreso Administrador -->
+                <form id="form-admin-login" class="hidden" onsubmit="onAdminLogin(event)">
+                    <div class="field">
+                        <label class="label" for="adm-pass-input">Clave de administrador</label>
+                        <input
+                            type="password"
+                            id="adm-pass-input"
+                            class="input"
+                            required
+                            placeholder="Ingresa la clave de admin"
+                        >
+                    </div>
+
+                    <label class="check-row">
+                        <input type="checkbox" id="adm-remember-check">
+                        <span>Recordar sesión de admin en este equipo</span>
+                    </label>
+
+                    <div id="adm-login-err" class="notice danger hidden"></div>
+
+                    <button type="submit" class="btn btn-emerald btn-full">
+                        Entrar como administrador
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             2. VISTA DE FAMILIA (ESTADO EN TIEMPO REAL + 5 CAMPOS)
+             ================================================================= -->
+        <section id="family-screen" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
+            <header class="hero-header">
+                <div class="hero-top">
+                    <div>
+                        <h1 class="hero-title" id="fam-view-title">Familia</h1>
+                        <p class="hero-sub" id="fam-view-sub">Estado en tiempo real</p>
+                    </div>
+                    <div class="hero-actions">
+                        <button type="button" class="icon-btn" id="theme-btn-fam" onclick="toggleTheme()">
+                            ☀️ Claro
+                        </button>
+                        <button type="button" class="icon-btn" onclick="logoutSession()">
+                            Salir
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Agregar niño a la familia (5 campos exactos) -->
+            <div class="card">
+                <h2 class="card-title">➕ Agregar niño o niña a tu familia</h2>
+                <form id="form-fam-add-kid" onsubmit="onFamilyAddKid(event)">
+                    <div class="field">
+                        <label class="label" for="fk-new-name">1. Nombre y apellido completos</label>
+                        <input type="text" id="fk-new-name" class="input" required placeholder="Ej: Sofía Rojas Pérez">
+                    </div>
+                    <div class="field">
+                        <label class="label" for="fk-new-phone">2. Número de teléfono</label>
+                        <input type="tel" id="fk-new-phone" class="input" placeholder="Ej: +56 9 8765 4321">
+                    </div>
+                    <div class="field">
+                        <label class="label" for="fk-new-allergies">3. Alergias del niño</label>
+                        <input type="text" id="fk-new-allergies" class="input" placeholder="Ej: Maní, lactosa o ninguna">
+                    </div>
+                    <div class="field">
+                        <label class="label" for="fk-new-pickup">4. Quién lo retira (o si se va en la liebre)</label>
+                        <input type="text" id="fk-new-pickup" class="input" placeholder="Ej: Mamá, abuela o se va en la liebre">
+                    </div>
+                    <div class="field">
+                        <label class="label" for="fk-new-comments">5. Otros comentarios</label>
+                        <textarea id="fk-new-comments" class="textarea" placeholder="Cualquier otro comentario..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-emerald btn-full">
+                        Guardar niño/a
+                    </button>
+                </form>
+            </div>
+
+            <!-- Niños de la familia -->
+            <div id="fam-kids-cards" style="display: flex; flex-direction: column; gap: 12px;"></div>
+        </section>
+
+        <!-- =================================================================
+             3. VISTA DE ADMINISTRADOR (LISTA VERTICAL + FICHA + TIMER + ⚙️)
+             ================================================================= -->
+        <section id="admin-screen" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
+            <header class="hero-header">
+                <div class="hero-top">
+                    <div>
+                        <h1 class="hero-title">Taller Navidad - Control y Familias</h1>
+                        <p class="hero-sub" id="adm-sync-sub">Sincronizando con nube...</p>
+                    </div>
+                    <div class="hero-actions">
+                        <button type="button" class="icon-btn" id="theme-btn-adm" onclick="toggleTheme()">
+                            ☀️ Claro
+                        </button>
+                        <button type="button" class="icon-btn" onclick="openGearModal('families')" title="Ajustes y herramientas">
+                            ⚙️
+                        </button>
+                        <button type="button" class="icon-btn" onclick="logoutSession()">
+                            Salir
+                        </button>
+                    </div>
+                </div>
+
+                <div class="field" style="margin-top: 12px; margin-bottom: 0;">
+                    <label class="label" for="adm-date-picker">Día de control</label>
+                    <input type="date" id="adm-date-picker" class="input" onchange="onAdminDateChange(this.value)">
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-num" id="stat-arrived">0</div>
+                        <div class="stat-lbl">Llegaron</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-num" id="stat-snack">0</div>
+                        <div class="stat-lbl">Colación</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-num" id="stat-left">0</div>
+                        <div class="stat-lbl">Retirados</div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="segmented">
+                <button type="button" class="seg-btn active" id="adm-tab-list" onclick="switchAdminTab('list')">
+                    📋 Lista de Niños
+                </button>
+                <button type="button" class="seg-btn" id="adm-tab-timer" onclick="switchAdminTab('timer')">
+                    ⏱️ Timer
+                </button>
+            </div>
+
+            <!-- Pestaña Lista -->
+            <div id="adm-tab-panel-list" style="display: flex; flex-direction: column; gap: 12px;">
+                <div class="card">
+                    <label class="label" for="adm-search">Buscar niño o familia</label>
+                    <input
+                        type="search"
+                        id="adm-search"
+                        class="input"
+                        placeholder="Busca por nombre, familia, alergia o retiro..."
+                        oninput="renderAdminKidsList()"
+                    >
+                    <div class="filter-grid" id="adm-filter-grid">
+                        <button type="button" class="filter-btn active" data-filter="all" onclick="setAdminFilter('all')">Todos</button>
+                        <button type="button" class="filter-btn" data-filter="arrived" onclick="setAdminFilter('arrived')">Llegaron</button>
+                        <button type="button" class="filter-btn" data-filter="pending" onclick="setAdminFilter('pending')">Sin llegar</button>
+                    </div>
+                </div>
+
+                <div class="card" style="padding: 0; overflow: hidden;" id="adm-kids-list"></div>
+            </div>
+
+            <!-- Pestaña Timer -->
+            <div id="adm-tab-panel-timer" class="hidden">
+                <div class="card timer-center">
+                    <span class="chip arrived">Timer de Estaciones</span>
+                    <div class="timer-digits" id="timer-digits">15:00</div>
+
+                    <div class="preset-row">
+                        <button type="button" class="filter-btn" onclick="setTimerPreset(5)">5 min</button>
+                        <button type="button" class="filter-btn active" onclick="setTimerPreset(15)">15 min</button>
+                        <button type="button" class="filter-btn" onclick="setTimerPreset(20)">20 min</button>
+                        <button type="button" class="filter-btn" onclick="setTimerPreset(30)">30 min</button>
+                    </div>
+
+                    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 14px;">
+                        <button type="button" class="btn btn-emerald" id="timer-start-btn" onclick="toggleTimer()">▶ Iniciar</button>
+                        <button type="button" class="btn btn-ghost" onclick="resetTimer()">↺ Reiniciar</button>
+                        <button type="button" class="btn btn-amber" onclick="playSoftChime()">🔔 Probar sonido</button>
+                    </div>
+
+                    <div class="field" style="text-align: left;">
+                        <label class="label" for="station-name-input">Actividad o estación actual</label>
+                        <input
+                            type="text"
+                            id="station-name-input"
+                            class="input"
+                            placeholder="Ej: Juegos navideños"
+                            oninput="onStationNameChange(this.value)"
+                        >
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- =====================================================================
+         4. MODAL FICHA COMPLETA DEL NIÑO (AL TOCAR NOMBRE EN ADMIN)
+         ================================================================= -->
+    <div class="modal-bg hidden" id="modal-detail" onclick="onBackdropClick(event, 'modal-detail')">
+        <div class="modal-box">
+            <div class="modal-top">
+                <h2 class="modal-heading" id="detail-title">Ficha del niño</h2>
+                <button type="button" class="icon-btn" onclick="closeModal('modal-detail')">✕</button>
+            </div>
+            <div id="detail-body"></div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         5. MODAL ENGRANAJE (⚙️): FAMILIAS, NIÑOS, CSV POR DÍA Y NUBE
+         ================================================================= -->
+    <div class="modal-bg hidden" id="modal-gear" onclick="onBackdropClick(event, 'modal-gear')">
+        <div class="modal-box">
+            <div class="modal-top">
+                <h2 class="modal-heading">⚙️ Configuración del Taller</h2>
+                <button type="button" class="icon-btn" onclick="closeModal('modal-gear')">✕</button>
+            </div>
+
+            <div class="gear-tabs">
+                <button type="button" class="gear-tab active" id="gtab-families" onclick="switchGearTab('families')">Familias</button>
+                <button type="button" class="gear-tab" id="gtab-kids" onclick="switchGearTab('kids')">Niños</button>
+                <button type="button" class="gear-tab" id="gtab-csv" onclick="switchGearTab('csv')">CSV Día</button>
+                <button type="button" class="gear-tab" id="gtab-cloud" onclick="switchGearTab('cloud')">Nube</button>
+            </div>
+
+            <div id="gpanel-families"></div>
+            <div id="gpanel-kids" class="hidden"></div>
+            <div id="gpanel-csv" class="hidden"></div>
+            <div id="gpanel-cloud" class="hidden"></div>
+        </div>
+    </div>
+
+    <div class="toast hidden" id="toast"></div>
+
+    <script>
+        /* =====================================================================
+           A. CONSTANTES, URL DE FIREBASE RTDB Y UTILIDADES
+           ===================================================================== */
+        const RTDB_BASE_URL = "https://taller-de-navidad-default-rtdb.firebaseio.com/";
+        const RTDB_NODE_PATH = "taller_navidad_control_familias";
+        const ADMIN_KEY = "domeyko2026";
+        const LOCAL_STORAGE_KEY = "taller_navidad_rtdb_cache_v1";
+        const SESSION_STORAGE_KEY = "taller_navidad_session_v1";
+        const THEME_STORAGE_KEY = "taller_navidad_theme_v1";
+        const BROADCAST_CHANNEL_NAME = "taller_navidad_live_bc_v1";
+
+        function getTodayStr() {
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, "0");
+            const day = String(d.getDate()).padStart(2, "0");
+            return `${y}-${m}-${day}`;
+        }
+
+        function getNowTime() {
+            return new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
+        }
+
+        function formatHumanDate(dateStr) {
+            const p = String(dateStr || "").split("-");
+            if (p.length !== 3) return dateStr || "";
+            const dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+            return dt.toLocaleDateString("es-CL", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+        }
+
+        function esc(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function escJs(str) {
+            return String(str ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        }
+
+        function hasAllergy(str) {
+            if (!str) return false;
+            const s = str.trim().toLowerCase();
+            return s !== "" && s !== "ninguna" && s !== "no" && !s.startsWith("sin alergia");
+        }
+
+        // Estado vacío por defecto (sin familias ni niños de ejemplo)
+        function createEmptyStore() {
+            const today = getTodayStr();
+            return {
+                families: [],       // { id, name, password }
+                children: [],       // { id, familyId, fullName, phone, allergies, pickup, comments }
+                recordsByDate: {    // { [date]: { [kidId]: { arrived, arrivedTime, snack, snackTime, left, leftTime } } }
+                    [today]: {}
+                },
+                stationName: "Estación 1",
+                updatedAt: Date.now()
+            };
+        }
+
+        let store = createEmptyStore();
+        let currentDate = getTodayStr();
+        let session = null; // { role: "family" | "admin", familyId?: string }
+        let adminFilter = "all";
+        let detailKidId = null;
+        let gearKidEditId = null;
+        let cloudOnline = false;
+        let lastCloudSyncText = "Iniciando...";
+        let bcChannel = null;
+        let pollTimer = null;
+        let sseSource = null;
+
+        // ---------------------------------------------------------------------
+        // TEMA OSCURO / CLARO
+        // ---------------------------------------------------------------------
+        function applyTheme(mode) {
+            const theme = mode === "light" ? "light" : "dark";
+            document.documentElement.setAttribute("data-theme", theme);
+            try {
+                localStorage.setItem(THEME_STORAGE_KEY, theme);
+            } catch (_) {}
+
+            const text = theme === "dark" ? "☀️ Claro" : "🌙 Oscuro";
+            ["theme-btn-auth", "theme-btn-fam", "theme-btn-adm"].forEach(id => {
+                const btn = document.getElementById(id);
+                if (btn) btn.textContent = text;
+            });
+        }
+
+        function toggleTheme() {
+            const cur = document.documentElement.getAttribute("data-theme") || "dark";
+            applyTheme(cur === "dark" ? "light" : "dark");
+        }
+
+        // ---------------------------------------------------------------------
+        // SINCRONIZACIÓN CON FIREBASE RTDB + LOCALSTORAGE + BROADCASTCHANNEL
+        // ---------------------------------------------------------------------
+        function getRtdbJsonUrl() {
+            const base = String(RTDB_BASE_URL || "").trim().replace(/\/+$/, "");
+            return `${base}/${RTDB_NODE_PATH}.json`;
+        }
+
+        function getRtdbSseUrl() {
+            const base = String(RTDB_BASE_URL || "").trim().replace(/\/+$/, "");
+            return `${base}/${RTDB_NODE_PATH}.json`;
+        }
+
+        function updateSyncLabels() {
+            const statusMsg = cloudOnline
+                ? `☁️ Nube Firebase activa · ${lastCloudSyncText}`
+                : `⚡ Respaldo local + nube (${lastCloudSyncText})`;
+
+            const authSub = document.getElementById("auth-sync-sub");
+            if (authSub) authSub.textContent = statusMsg;
+
+            const admSub = document.getElementById("adm-sync-sub");
+            if (admSub) admSub.textContent = statusMsg;
+
+            const famSub = document.getElementById("fam-view-sub");
+            if (famSub && session && session.role === "family") {
+                famSub.textContent = cloudOnline
+                    ? "☁️ En vivo con Firebase Realtime Database"
+                    : "⚡ Sincronizado en vivo (respaldo local activo)";
+            }
+        }
+
+        function saveCacheLocal() {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(store));
+            } catch (_) {}
+        }
+
+        function loadCacheLocal() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === "object") {
+                    store = {
+                        families: Array.isArray(parsed.families) ? parsed.families : [],
+                        children: Array.isArray(parsed.children) ? parsed.children : [],
+                        recordsByDate: parsed.recordsByDate && typeof parsed.recordsByDate === "object" ? parsed.recordsByDate : {},
+                        stationName: typeof parsed.stationName === "string" ? parsed.stationName : "Estación 1",
+                        updatedAt: Number(parsed.updatedAt) || Date.now()
+                    };
+                }
+            } catch (_) {}
+        }
+
+        function applyRemoteSnapshot(remote, sourceLabel = "Nube") {
+            if (!remote || typeof remote !== "object") return;
+            const remoteTs = Number(remote.updatedAt) || 0;
+            const localTs = Number(store.updatedAt) || 0;
+
+            if (remoteTs >= localTs) {
+                store = {
+                    families: Array.isArray(remote.families) ? remote.families : [],
+                    children: Array.isArray(remote.children) ? remote.children : [],
+                    recordsByDate: remote.recordsByDate && typeof remote.recordsByDate === "object" ? remote.recordsByDate : {},
+                    stationName: typeof remote.stationName === "string" ? remote.stationName : "Estación 1",
+                    updatedAt: remoteTs || Date.now()
+                };
+                saveCacheLocal();
+                cloudOnline = true;
+                lastCloudSyncText = `${sourceLabel} ${getNowTime()}`;
+                updateSyncLabels();
+                rerenderActiveView(true);
+            }
+        }
+
+        async function pushStoreToCloud() {
+            store.updatedAt = Date.now();
+            saveCacheLocal();
+            updateSyncLabels();
+
+            if (bcChannel) {
+                try {
+                    bcChannel.postMessage({ type: "SYNC_STORE", payload: store });
+                } catch (_) {}
+            }
+
+            try {
+                const res = await fetch(getRtdbJsonUrl(), {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(store)
+                });
+                if (res.ok) {
+                    cloudOnline = true;
+                    lastCloudSyncText = `Guardado ${getNowTime()}`;
+                } else {
+                    cloudOnline = false;
+                    lastCloudSyncText = `Modo local (HTTP ${res.status})`;
+                }
+            } catch (_) {
+                cloudOnline = false;
+                lastCloudSyncText = `Modo local ${getNowTime()}`;
+            }
+            updateSyncLabels();
+        }
+
+        async function pullStoreFromCloud(silent = true) {
+            try {
+                const res = await fetch(getRtdbJsonUrl(), { cache: "no-store" });
+                if (!res.ok) {
+                    cloudOnline = false;
+                    lastCloudSyncText = `Respaldo local (HTTP ${res.status})`;
+                    updateSyncLabels();
+                    if (!silent) showToast(`Respuesta de nube: HTTP ${res.status} (respaldo local activo)`);
+                    return false;
+                }
+                const data = await res.json();
+                cloudOnline = true;
+                lastCloudSyncText = `Sincronizado ${getNowTime()}`;
+                if (data && typeof data === "object") {
+                    applyRemoteSnapshot(data, "Nube");
+                } else if (data === null && (store.families.length > 0 || store.children.length > 0)) {
+                    await pushStoreToCloud();
+                }
+                updateSyncLabels();
+                if (!silent) showToast("Conexión con Firebase RTDB OK");
+                return true;
+            } catch (_) {
+                cloudOnline = false;
+                lastCloudSyncText = `Respaldo local ${getNowTime()}`;
+                updateSyncLabels();
+                if (!silent) showToast("Sin conexión directa a RTDB; usando respaldo local");
+                return false;
+            }
+        }
+
+        function startLiveListeners() {
+            try {
+                bcChannel = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
+                bcChannel.onmessage = (ev) => {
+                    if (ev.data && ev.data.type === "SYNC_STORE" && ev.data.payload) {
+                        applyRemoteSnapshot(ev.data.payload, "Pestaña");
+                    }
+                };
+            } catch (_) {}
+
+            window.addEventListener("storage", (ev) => {
+                if (ev.key === LOCAL_STORAGE_KEY && ev.newValue) {
+                    try {
+                        const parsed = JSON.parse(ev.newValue);
+                        applyRemoteSnapshot(parsed, "Almacenamiento");
+                    } catch (_) {}
+                }
+            });
+
+            // Intentar SSE (EventSource) de Firebase Realtime Database para cambios al tiro
+            try {
+                if (typeof EventSource !== "undefined") {
+                    sseSource = new EventSource(getRtdbSseUrl());
+                    sseSource.addEventListener("put", (ev) => {
+                        try {
+                            const parsed = JSON.parse(ev.data);
+                            if (parsed && parsed.data && typeof parsed.data === "object") {
+                                applyRemoteSnapshot(parsed.data, "En vivo");
+                            }
+                        } catch (_) {}
+                    });
+                    sseSource.onerror = () => {
+                        // El polling periódico mantiene la sincronización aunque SSE no conecte
+                    };
+                }
+            } catch (_) {}
+
+            pullStoreFromCloud(true);
+            pollTimer = setInterval(() => pullStoreFromCloud(true), 3000);
+        }
+
+        // ---------------------------------------------------------------------
+        // REGISTROS DIARIOS DE ASISTENCIA
+        // ---------------------------------------------------------------------
+        function getDayRecord(dateStr, kidId) {
+            const dk = dateStr || getTodayStr();
+            if (!store.recordsByDate[dk]) {
+                store.recordsByDate[dk] = {};
+            }
+            if (!store.recordsByDate[dk][kidId]) {
+                store.recordsByDate[dk][kidId] = {
+                    arrived: false,
+                    arrivedTime: "",
+                    snack: false,
+                    snackTime: "",
+                    left: false,
+                    leftTime: ""
+                };
+            }
+            return store.recordsByDate[dk][kidId];
+        }
+
+        // ---------------------------------------------------------------------
+        // B. SESIÓN Y PANTALLA INICIAL
+        // ---------------------------------------------------------------------
+        function saveSessionStorage() {
+            try {
+                if (session) {
+                    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+                } else {
+                    sessionStorage.removeItem(SESSION_STORAGE_KEY);
+                }
+            } catch (_) {}
+        }
+
+        function saveRememberedSession(remember) {
+            try {
+                if (remember && session) {
+                    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+                } else if (!remember) {
+                    localStorage.removeItem(SESSION_STORAGE_KEY);
+                }
+            } catch (_) {}
+        }
+
+        function restoreSessionIfAny() {
+            let saved = null;
+            try {
+                saved = sessionStorage.getItem(SESSION_STORAGE_KEY) || localStorage.getItem(SESSION_STORAGE_KEY);
+            } catch (_) {}
+            if (!saved) return false;
+            try {
+                const parsed = JSON.parse(saved);
+                if (parsed && parsed.role === "admin") {
+                    session = { role: "admin" };
+                    showScreen("admin");
+                    renderAdminScreen();
+                    return true;
+                }
+                if (parsed && parsed.role === "family" && parsed.familyId) {
+                    const fam = store.families.find(f => f.id === parsed.familyId);
+                    if (fam) {
+                        session = { role: "family", familyId: fam.id };
+                        showScreen("family");
+                        renderFamilyScreen();
+                        return true;
+                    }
+                }
+            } catch (_) {}
+            return false;
+        }
+
+        function switchAuthTab(tab) {
+            const isFam = tab === "family";
+            document.getElementById("tab-auth-family").classList.toggle("active", isFam);
+            document.getElementById("tab-auth-admin").classList.toggle("active", !isFam);
+            document.getElementById("form-family-login").classList.toggle("hidden", !isFam);
+            document.getElementById("form-admin-login").classList.toggle("hidden", isFam);
+            document.getElementById("fam-login-err").classList.add("hidden");
+            document.getElementById("adm-login-err").classList.add("hidden");
+            if (isFam) renderFamilySelect();
+        }
+
+        function renderFamilySelect() {
+            const sel = document.getElementById("fam-select");
+            const q = (document.getElementById("fam-search-input").value || "").trim().toLowerCase();
+            const matches = store.families.filter(f => !q || f.name.toLowerCase().includes(q));
+
+            if (matches.length === 0) {
+                sel.innerHTML = `<option value="">No hay familias creadas todavía</option>`;
+                return;
+            }
+            sel.innerHTML = matches.map(f => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("");
+        }
+
+        function onFamilyLogin(e) {
+            e.preventDefault();
+            const err = document.getElementById("fam-login-err");
+            err.classList.add("hidden");
+
+            const famId = document.getElementById("fam-select").value;
+            const pass = document.getElementById("fam-pass-input").value;
+            const remember = document.getElementById("fam-remember-check").checked;
+
+            const fam = store.families.find(f => f.id === famId);
+            if (!fam) {
+                err.textContent = "Elige una familia válida.";
+                err.classList.remove("hidden");
+                return;
+            }
+            if (fam.password !== pass) {
+                err.textContent = "Clave incorrecta, revisa bien e inténtalo de nuevo.";
+                err.classList.remove("hidden");
+                return;
+            }
+
+            document.getElementById("fam-pass-input").value = "";
+            session = { role: "family", familyId: fam.id };
+            saveSessionStorage();
+            saveRememberedSession(remember);
+
+            showScreen("family");
+            renderFamilyScreen();
+            showToast(`¡Hola, ${fam.name}!`);
+        }
+
+        function onAdminLogin(e) {
+            e.preventDefault();
+            const err = document.getElementById("adm-login-err");
+            err.classList.add("hidden");
+
+            const pass = document.getElementById("adm-pass-input").value;
+            const remember = document.getElementById("adm-remember-check").checked;
+
+            if (pass !== ADMIN_KEY) {
+                err.textContent = "Clave de administrador incorrecta.";
+                err.classList.remove("hidden");
+                return;
+            }
+
+            document.getElementById("adm-pass-input").value = "";
+            session = { role: "admin" };
+            saveSessionStorage();
+            saveRememberedSession(remember);
+
+            showScreen("admin");
+            renderAdminScreen();
+            showToast("Sesión de administrador iniciada");
+        }
+
+        function logoutSession() {
+            session = null;
+            saveSessionStorage();
+            try {
+                localStorage.removeItem(SESSION_STORAGE_KEY);
+            } catch (_) {}
+            showScreen("auth");
+            renderFamilySelect();
+            showToast("Saliste de la sesión");
+        }
+
+        function showScreen(name) {
+            document.getElementById("auth-screen").classList.toggle("hidden", name !== "auth");
+            document.getElementById("family-screen").classList.toggle("hidden", name !== "family");
+            document.getElementById("admin-screen").classList.toggle("hidden", name !== "admin");
+        }
+
+        function rerenderActiveView(keepFamilyInputs = false) {
+            if (!session) {
+                renderFamilySelect();
+                return;
+            }
+            if (session.role === "family") {
+                if (keepFamilyInputs) {
+                    renderFamilyLiveStatusesOnly();
+                } else {
+                    renderFamilyScreen();
+                }
+            } else if (session.role === "admin") {
+                renderAdminScreen();
+                if (!document.getElementById("modal-gear").classList.contains("hidden")) {
+                    const active = document.querySelector(".gear-tab.active");
+                    if (active) switchGearTab(active.id.replace("gtab-", ""));
+                }
+                if (!document.getElementById("modal-detail").classList.contains("hidden") && detailKidId) {
+                    openKidDetailModal(detailKidId);
+                }
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // C. VISTA FAMILIA (ESTADO EN VIVO + AGREGAR/EDITAR CON 5 CAMPOS)
+        // ---------------------------------------------------------------------
+        function renderFamilyBadgesHtml(rec) {
+            return `
+                <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
+                    <span class="chip ${rec.arrived ? "arrived" : ""}">
+                        ${rec.arrived ? `✓ Llegó ${rec.arrivedTime ? `(${esc(rec.arrivedTime)})` : ""}` : "⏳ Sin llegar"}
+                    </span>
+                    <span class="chip ${rec.snack ? "snack" : ""}">
+                        ${rec.snack ? `🧃 Colación ✓ ${rec.snackTime ? `(${esc(rec.snackTime)})` : ""}` : "🧃 Sin colación"}
+                    </span>
+                    <span class="chip ${rec.left ? "left" : ""}">
+                        ${rec.left ? `🏠 Retirado ✓ ${rec.leftTime ? `(${esc(rec.leftTime)})` : ""}` : "🏫 En el taller"}
+                    </span>
+                </div>
+            `;
+        }
+
+        function renderFamilyLiveStatusesOnly() {
+            if (!session || session.role !== "family") return;
+            const today = getTodayStr();
+            const kids = store.children.filter(c => c.familyId === session.familyId);
+            kids.forEach(kid => {
+                const rec = getDayRecord(today, kid.id);
+                const el = document.getElementById(`fam-live-${kid.id}`);
+                if (el) el.innerHTML = renderFamilyBadgesHtml(rec);
+            });
+        }
+
+        function renderFamilyScreen() {
+            if (!session || session.role !== "family") return;
+            const fam = store.families.find(f => f.id === session.familyId);
+            if (!fam) {
+                logoutSession();
+                return;
+            }
+
+            document.getElementById("fam-view-title").textContent = `👨‍👩‍👧 ${fam.name}`;
+            updateSyncLabels();
+
+            const today = getTodayStr();
+            const kids = store.children.filter(c => c.familyId === fam.id);
+            const container = document.getElementById("fam-kids-cards");
+
+            if (kids.length === 0) {
+                container.innerHTML = `
+                    <div class="card empty">
+                        Todavía no tienes niños agregados. Usa el formulario de arriba para sumar al primero.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = kids.map(kid => {
+                const rec = getDayRecord(today, kid.id);
+                const allergy = hasAllergy(kid.allergies);
+
+                return `
+                    <div class="card">
+                        <h2 class="card-title">🧒 ${esc(kid.fullName)}</h2>
+
+                        <div id="fam-live-${esc(kid.id)}">
+                            ${renderFamilyBadgesHtml(rec)}
+                        </div>
+
+                        ${allergy ? `
+                            <div class="notice danger">
+                                <strong>⚠️ Alergia:</strong> ${esc(kid.allergies)}
+                            </div>
+                        ` : ""}
+
+                        <form onsubmit="onFamilyUpdateKid(event, '${escJs(kid.id)}')">
+                            <div class="field">
+                                <label class="label" for="fke-name-${esc(kid.id)}">1. Nombre y apellido completos</label>
+                                <input type="text" id="fke-name-${esc(kid.id)}" class="input" required value="${esc(kid.fullName)}">
+                            </div>
+                            <div class="field">
+                                <label class="label" for="fke-phone-${esc(kid.id)}">2. Número de teléfono</label>
+                                <input type="tel" id="fke-phone-${esc(kid.id)}" class="input" value="${esc(kid.phone)}" placeholder="+56 9 ...">
+                            </div>
+                            <div class="field">
+                                <label class="label" for="fke-allergies-${esc(kid.id)}">3. Alergias del niño</label>
+                                <input type="text" id="fke-allergies-${esc(kid.id)}" class="input" value="${esc(kid.allergies)}" placeholder="Ej: Maní, lactosa o ninguna">
+                            </div>
+                            <div class="field">
+                                <label class="label" for="fke-pickup-${esc(kid.id)}">4. Quién lo retira (o si se va en la liebre)</label>
+                                <input type="text" id="fke-pickup-${esc(kid.id)}" class="input" value="${esc(kid.pickup)}" placeholder="Ej: Mamá o se va en la liebre">
+                            </div>
+                            <div class="field">
+                                <label class="label" for="fke-comments-${esc(kid.id)}">5. Otros comentarios</label>
+                                <textarea id="fke-comments-${esc(kid.id)}" class="textarea" placeholder="Otros comentarios...">${esc(kid.comments)}</textarea>
+                            </div>
+                            <button type="submit" class="btn btn-emerald btn-full">
+                                💾 Guardar cambios
+                            </button>
+                        </form>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        async function onFamilyAddKid(e) {
+            e.preventDefault();
+            if (!session || session.role !== "family") return;
+
+            const fullName = document.getElementById("fk-new-name").value.trim();
+            if (!fullName) return;
+
+            const kid = {
+                id: "kid_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+                familyId: session.familyId,
+                fullName,
+                phone: document.getElementById("fk-new-phone").value.trim(),
+                allergies: document.getElementById("fk-new-allergies").value.trim(),
+                pickup: document.getElementById("fk-new-pickup").value.trim(),
+                comments: document.getElementById("fk-new-comments").value.trim()
+            };
+
+            store.children.push(kid);
+            getDayRecord(getTodayStr(), kid.id);
+            document.getElementById("form-fam-add-kid").reset();
+
+            await pushStoreToCloud();
+            renderFamilyScreen();
+            showToast(`${fullName} agregado a tu familia`);
+        }
+
+        async function onFamilyUpdateKid(e, kidId) {
+            e.preventDefault();
+            const kid = store.children.find(c => c.id === kidId);
+            if (!kid) return;
+
+            const name = document.getElementById(`fke-name-${kidId}`).value.trim();
+            if (!name) return;
+
+            kid.fullName = name;
+            kid.phone = document.getElementById(`fke-phone-${kidId}`).value.trim();
+            kid.allergies = document.getElementById(`fke-allergies-${kidId}`).value.trim();
+            kid.pickup = document.getElementById(`fke-pickup-${kidId}`).value.trim();
+            kid.comments = document.getElementById(`fke-comments-${kidId}`).value.trim();
+
+            await pushStoreToCloud();
+            showToast(`Cambios de ${kid.fullName} guardados`);
+        }
+
+        // ---------------------------------------------------------------------
+        // D. VISTA ADMINISTRADOR (LISTA VERTICAL + FICHA + TIMER)
+        // ---------------------------------------------------------------------
+        function renderAdminScreen() {
+            updateSyncLabels();
+
+            const datePicker = document.getElementById("adm-date-picker");
+            if (datePicker && datePicker.value !== currentDate) {
+                datePicker.value = currentDate;
+            }
+
+            const stationInput = document.getElementById("station-name-input");
+            if (stationInput && document.activeElement !== stationInput) {
+                stationInput.value = store.stationName || "";
+            }
+
+            updateAdminStats();
+            renderAdminKidsList();
+            renderTimerDigits();
+        }
+
+        function onAdminDateChange(val) {
+            if (!val) return;
+            currentDate = val;
+            renderAdminScreen();
+        }
+
+        function updateAdminStats() {
+            let arrived = 0;
+            let snack = 0;
+            let left = 0;
+
+            store.children.forEach(kid => {
+                const rec = getDayRecord(currentDate, kid.id);
+                if (rec.arrived) arrived++;
+                if (rec.snack) snack++;
+                if (rec.left) left++;
+            });
+
+            document.getElementById("stat-arrived").textContent = arrived;
+            document.getElementById("stat-snack").textContent = snack;
+            document.getElementById("stat-left").textContent = left;
+        }
+
+        function switchAdminTab(tab) {
+            const isList = tab === "list";
+            document.getElementById("adm-tab-list").classList.toggle("active", isList);
+            document.getElementById("adm-tab-timer").classList.toggle("active", !isList);
+            document.getElementById("adm-tab-panel-list").classList.toggle("hidden", !isList);
+            document.getElementById("adm-tab-panel-timer").classList.toggle("hidden", isList);
+        }
+
+        function setAdminFilter(f) {
+            adminFilter = f;
+            document.querySelectorAll("#adm-filter-grid .filter-btn").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.filter === f);
+            });
+            renderAdminKidsList();
+        }
+
+        function getFamilyTitle(familyId) {
+            const fam = store.families.find(f => f.id === familyId);
+            return fam ? fam.name : "Sin familia";
+        }
+
+        function renderAdminKidsList() {
+            const listEl = document.getElementById("adm-kids-list");
+            const q = (document.getElementById("adm-search").value || "").trim().toLowerCase();
+
+            const filtered = store.children.filter(kid => {
+                const rec = getDayRecord(currentDate, kid.id);
+                if (adminFilter === "arrived" && !rec.arrived) return false;
+                if (adminFilter === "pending" && rec.arrived) return false;
+
+                if (q) {
+                    const famName = getFamilyTitle(kid.familyId);
+                    const blob = [kid.fullName, famName, kid.allergies, kid.phone, kid.pickup]
+                        .filter(Boolean)
+                        .join(" ")
+                        .toLowerCase();
+                    if (!blob.includes(q)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="empty">
+                        No hay niños en la lista. Crea familias y niños desde el botón <strong>⚙️</strong>.
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(kid => {
+                const rec = getDayRecord(currentDate, kid.id);
+                const famName = getFamilyTitle(kid.familyId);
+                const allergy = hasAllergy(kid.allergies);
+
+                return `
+                    <div class="kid-item ${rec.arrived ? "present" : ""}">
+                        <div class="kid-tap" onclick="openKidDetailModal('${escJs(kid.id)}')">
+                            <div class="kid-title">${esc(kid.fullName)}</div>
+                            <div class="kid-sub">
+                                <span>👨‍👩‍👧 ${esc(famName)}</span>
+                                ${rec.arrivedTime ? `<span>🕒 ${esc(rec.arrivedTime)}</span>` : ""}
+                                ${allergy ? `<span style="color:var(--crimson);font-weight:700;">⚠️ ${esc(kid.allergies)}</span>` : ""}
+                            </div>
+                        </div>
+
+                        <div class="kid-actions">
+                            <button
+                                type="button"
+                                class="arrived-btn ${rec.arrived ? "done" : ""}"
+                                onclick="toggleAdminRecord('${escJs(kid.id)}', 'arrived')"
+                            >${rec.arrived ? "Llegó ✓" : "Llegó"}</button>
+
+                            <button
+                                type="button"
+                                class="quick-icon ${rec.snack ? "snack-on" : ""}"
+                                title="Colación"
+                                onclick="toggleAdminRecord('${escJs(kid.id)}', 'snack')"
+                            >🧃</button>
+
+                            <button
+                                type="button"
+                                class="quick-icon ${rec.left ? "left-on" : ""}"
+                                title="Retirado"
+                                onclick="toggleAdminRecord('${escJs(kid.id)}', 'left')"
+                            >🏠</button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        async function toggleAdminRecord(kidId, field) {
+            const kid = store.children.find(c => c.id === kidId);
+            if (!kid) return;
+            const rec = getDayRecord(currentDate, kidId);
+            const now = getNowTime();
+
+            if (field === "arrived") {
+                rec.arrived = !rec.arrived;
+                rec.arrivedTime = rec.arrived ? (rec.arrivedTime || now) : "";
+                if (!rec.arrived) {
+                    rec.left = false;
+                    rec.leftTime = "";
+                }
+            } else if (field === "snack") {
+                rec.snack = !rec.snack;
+                rec.snackTime = rec.snack ? (rec.snackTime || now) : "";
+            } else if (field === "left") {
+                rec.left = !rec.left;
+                rec.leftTime = rec.left ? (rec.leftTime || now) : "";
+                if (rec.left) {
+                    rec.arrived = true;
+                    rec.arrivedTime = rec.arrivedTime || now;
+                }
+            }
+
+            await pushStoreToCloud();
+            renderAdminScreen();
+            if (!document.getElementById("modal-detail").classList.contains("hidden") && detailKidId === kidId) {
+                openKidDetailModal(kidId);
+            }
+        }
+
+        function openKidDetailModal(kidId) {
+            const kid = store.children.find(c => c.id === kidId);
+            if (!kid) return;
+            detailKidId = kidId;
+
+            const rec = getDayRecord(currentDate, kidId);
+            const famName = getFamilyTitle(kid.familyId);
+            const allergy = hasAllergy(kid.allergies);
+
+            document.getElementById("detail-title").textContent = kid.fullName;
+            document.getElementById("detail-body").innerHTML = `
+                <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;">
+                    <span class="chip arrived">👨‍👩‍👧 ${esc(famName)}</span>
+                    <span class="chip ${rec.arrived ? "arrived" : ""}">
+                        ${rec.arrived ? `Llegó ✓ ${rec.arrivedTime ? `(${esc(rec.arrivedTime)})` : ""}` : "Sin llegar"}
+                    </span>
+                    <span class="chip ${rec.snack ? "snack" : ""}">
+                        ${rec.snack ? `Colación ✓ ${rec.snackTime ? `(${esc(rec.snackTime)})` : ""}` : "Sin colación"}
+                    </span>
+                    <span class="chip ${rec.left ? "left" : ""}">
+                        ${rec.left ? `Retirado ✓ ${rec.leftTime ? `(${esc(rec.leftTime)})` : ""}` : "En el taller"}
+                    </span>
+                </div>
+
+                <div class="notice ${allergy ? "danger" : ""}">
+                    <strong>3. Alergias del niño:</strong> ${esc(kid.allergies || "Ninguna")}
+                </div>
+
+                <div class="notice">
+                    <div class="field">
+                        <span class="label">1. Nombre y apellido completos</span>
+                        <div style="font-weight: 700;">${esc(kid.fullName)}</div>
+                    </div>
+                    <div class="field">
+                        <span class="label">2. Número de teléfono</span>
+                        <div style="font-weight: 700;">${esc(kid.phone || "Sin teléfono")}</div>
+                    </div>
+                    <div class="field">
+                        <span class="label">4. Quién lo retira (o si se va en la liebre)</span>
+                        <div style="font-weight: 700;">${esc(kid.pickup || "Sin especificar")}</div>
+                    </div>
+                    <div class="field">
+                        <span class="label">5. Otros comentarios</span>
+                        <div>${esc(kid.comments || "Sin comentarios.")}</div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px;">
+                    <button type="button" class="btn btn-sm ${rec.arrived ? "btn-emerald" : "btn-ghost"}" onclick="toggleAdminRecord('${escJs(kid.id)}', 'arrived')">
+                        ${rec.arrived ? "Llegó ✓" : "Llegó"}
+                    </button>
+                    <button type="button" class="btn btn-sm ${rec.snack ? "btn-amber" : "btn-ghost"}" onclick="toggleAdminRecord('${escJs(kid.id)}', 'snack')">
+                        ${rec.snack ? "Colación ✓" : "Colación"}
+                    </button>
+                    <button type="button" class="btn btn-sm ${rec.left ? "btn-emerald" : "btn-ghost"}" onclick="toggleAdminRecord('${escJs(kid.id)}', 'left')">
+                        ${rec.left ? "Retirado ✓" : "Retirado"}
+                    </button>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <button type="button" class="btn btn-ghost" onclick="closeModal('modal-detail')">Cerrar</button>
+                    <button type="button" class="btn btn-emerald" onclick="editKidFromDetail('${escJs(kid.id)}')">✏️ Editar en ajustes</button>
+                </div>
+            `;
+
+            openModal("modal-detail");
+        }
+
+        function editKidFromDetail(kidId) {
+            closeModal("modal-detail");
+            gearKidEditId = kidId;
+            openGearModal("kids");
+        }
+
+        // ---------------------------------------------------------------------
+        // E. TIMER CON ALARMA SUAVE
+        // ---------------------------------------------------------------------
+        let timerSeconds = 15 * 60;
+        let timerHandle = null;
+        let timerRunning = false;
+
+        function renderTimerDigits() {
+            const m = Math.floor(timerSeconds / 60);
+            const s = timerSeconds % 60;
+            const el = document.getElementById("timer-digits");
+            if (!el) return;
+            el.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+            el.classList.remove("warn", "done");
+            if (timerSeconds === 0) el.classList.add("done");
+            else if (timerSeconds <= 60) el.classList.add("warn");
+
+            const btn = document.getElementById("timer-start-btn");
+            if (btn) btn.textContent = timerRunning ? "⏸ Pausar" : "▶ Iniciar";
+        }
+
+        function setTimerPreset(mins) {
+            clearInterval(timerHandle);
+            timerRunning = false;
+            timerSeconds = mins * 60;
+            document.querySelectorAll(".preset-row .filter-btn").forEach(btn => {
+                btn.classList.toggle("active", btn.textContent.trim() === `${mins} min`);
+            });
+            renderTimerDigits();
+        }
+
+        function toggleTimer() {
+            if (timerRunning) {
+                clearInterval(timerHandle);
+                timerRunning = false;
+                renderTimerDigits();
+                return;
+            }
+            if (timerSeconds <= 0) timerSeconds = 15 * 60;
+            timerRunning = true;
+            renderTimerDigits();
+
+            timerHandle = setInterval(() => {
+                if (timerSeconds > 0) {
+                    timerSeconds--;
+                    renderTimerDigits();
+                } else {
+                    clearInterval(timerHandle);
+                    timerRunning = false;
+                    renderTimerDigits();
+                    playSoftChime();
+                    showToast("🔔 ¡Listo! Se acabó el tiempo de la estación");
+                }
+            }, 1000);
+        }
+
+        function resetTimer() {
+            clearInterval(timerHandle);
+            timerRunning = false;
+            timerSeconds = 15 * 60;
+            renderTimerDigits();
+        }
+
+        function playSoftChime() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const notes = [523.25, 659.25, 783.99];
+                notes.forEach((freq, idx) => {
+                    const start = ctx.currentTime + idx * 0.22;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.0008, start);
+                    gain.gain.exponentialRampToValueAtTime(0.11, start + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.0005, start + 0.45);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(start);
+                    osc.stop(start + 0.48);
+                });
+            } catch (_) {
+                showToast("🔔 Alarma suave");
+            }
+        }
+
+        async function onStationNameChange(val) {
+            store.stationName = val;
+            await pushStoreToCloud();
+        }
+
+        // ---------------------------------------------------------------------
+        // F. MODAL ENGRANAJE (⚙️): FAMILIAS, NIÑOS, CSV POR DÍA Y NUBE
+        // ---------------------------------------------------------------------
+        function openGearModal(tab = "families") {
+            switchGearTab(tab);
+            openModal("modal-gear");
+        }
+
+        function switchGearTab(tab) {
+            ["families", "kids", "csv", "cloud"].forEach(t => {
+                document.getElementById(`gtab-${t}`).classList.toggle("active", t === tab);
+                document.getElementById(`gpanel-${t}`).classList.toggle("hidden", t !== tab);
+            });
+            if (tab === "families") renderGearFamilies();
+            if (tab === "kids") renderGearKids();
+            if (tab === "csv") renderGearCsv();
+            if (tab === "cloud") renderGearCloud();
+        }
+
+        // a) Crear familias y asignar/cambiar clave
+        function renderGearFamilies() {
+            const panel = document.getElementById("gpanel-families");
+            const rows = store.families.length === 0
+                ? `<div class="empty">Todavía no has creado ninguna familia.</div>`
+                : store.families.map(f => `
+                    <div class="list-line">
+                        <div style="min-width: 0;">
+                            <div style="font-weight: 800; font-size: 0.92rem;">👨‍👩‍👧 ${esc(f.name)}</div>
+                            <div style="font-size: 0.76rem; color: var(--text-muted);">Clave: <strong>${esc(f.password)}</strong></div>
+                        </div>
+                        <div style="display: flex; gap: 6px; flex-shrink: 0;">
+                            <button type="button" class="btn btn-ghost btn-sm" onclick="changeFamilyPassword('${escJs(f.id)}')">Clave</button>
+                            <button type="button" class="btn btn-crimson btn-sm" onclick="removeFamily('${escJs(f.id)}')">Borrar</button>
+                        </div>
+                    </div>
+                `).join("");
+
+            panel.innerHTML = `
+                <form onsubmit="onGearCreateFamily(event)" class="notice" style="margin-bottom: 14px;">
+                    <div class="card-title" style="margin-bottom: 8px;">Crear familia y clave</div>
+                    <div class="field">
+                        <label class="label" for="gfam-name">Nombre de la familia</label>
+                        <input type="text" id="gfam-name" class="input" required placeholder="Ej: Familia González">
+                    </div>
+                    <div class="field">
+                        <label class="label" for="gfam-pass">Clave de acceso</label>
+                        <input type="text" id="gfam-pass" class="input" required placeholder="Ej: 1234 o clave-familia">
+                    </div>
+                    <button type="submit" class="btn btn-emerald btn-full">+ Crear familia</button>
+                </form>
+
+                <div class="card-title">Familias creadas (${store.families.length})</div>
+                <div class="notice" style="margin-bottom: 0;">${rows}</div>
+            `;
+        }
+
+        async function onGearCreateFamily(e) {
+            e.preventDefault();
+            const name = document.getElementById("gfam-name").value.trim();
+            const password = document.getElementById("gfam-pass").value.trim();
+            if (!name || !password) return;
+
+            store.families.push({
+                id: "fam_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+                name,
+                password
+            });
+
+            document.getElementById("gfam-name").value = "";
+            document.getElementById("gfam-pass").value = "";
+            await pushStoreToCloud();
+            renderGearFamilies();
+            renderFamilySelect();
+            showToast(`Familia "${name}" creada`);
+        }
+
+        async function changeFamilyPassword(famId) {
+            const fam = store.families.find(f => f.id === famId);
+            if (!fam) return;
+            const next = window.prompt(`Nueva clave para ${fam.name}:`, fam.password);
+            if (next !== null && next.trim() !== "") {
+                fam.password = next.trim();
+                await pushStoreToCloud();
+                renderGearFamilies();
+                showToast(`Clave de ${fam.name} actualizada`);
+            }
+        }
+
+        async function removeFamily(famId) {
+            const fam = store.families.find(f => f.id === famId);
+            if (!fam) return;
+            store.families = store.families.filter(f => f.id !== famId);
+            await pushStoreToCloud();
+            renderGearFamilies();
+            renderFamilySelect();
+            showToast(`Familia "${fam.name}" eliminada`);
+        }
+
+        // b) Agregar, editar o borrar perfiles de niños + asignar familia
+        function renderGearKids() {
+            const panel = document.getElementById("gpanel-kids");
+            const famOpts = store.families.length === 0
+                ? `<option value="">-- Crea una familia primero --</option>`
+                : store.families.map(f => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("");
+
+            const editing = gearKidEditId ? store.children.find(c => c.id === gearKidEditId) : null;
+
+            const rows = store.children.length === 0
+                ? `<div class="empty">No hay niños registrados todavía.</div>`
+                : store.children.map(kid => `
+                    <div class="list-line">
+                        <div style="min-width: 0;">
+                            <div style="font-weight: 800; font-size: 0.9rem;">🧒 ${esc(kid.fullName)}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">👨‍👩‍👧 ${esc(getFamilyTitle(kid.familyId))}</div>
+                        </div>
+                        <div style="display: flex; gap: 6px; flex-shrink: 0;">
+                            <button type="button" class="btn btn-ghost btn-sm" onclick="beginEditKid('${escJs(kid.id)}')">Editar</button>
+                            <button type="button" class="btn btn-crimson btn-sm" onclick="removeKid('${escJs(kid.id)}')">Borrar</button>
+                        </div>
+                    </div>
+                `).join("");
+
+            panel.innerHTML = `
+                <form onsubmit="onGearSaveKid(event)" class="notice" style="margin-bottom: 14px;">
+                    <div class="card-title" style="margin-bottom: 8px;">
+                        <span>${editing ? "Editar niño/a" : "Agregar niño/a"}</span>
+                        ${editing ? `<button type="button" class="btn btn-ghost btn-sm" onclick="cancelEditKid()">Cancelar</button>` : ""}
+                    </div>
+
+                    <div class="field">
+                        <label class="label" for="gkid-fam">Familia asignada</label>
+                        <select id="gkid-fam" class="select" required>${famOpts}</select>
+                    </div>
+                    <div class="field">
+                        <label class="label" for="gkid-name">1. Nombre y apellido completos</label>
+                        <input type="text" id="gkid-name" class="input" required value="${esc(editing ? editing.fullName : "")}" placeholder="Nombre y apellido">
+                    </div>
+                    <div class="field">
+                        <label class="label" for="gkid-phone">2. Número de teléfono</label>
+                        <input type="tel" id="gkid-phone" class="input" value="${esc(editing ? editing.phone : "")}" placeholder="+56 9 ...">
+                    </div>
+                    <div class="field">
+                        <label class="label" for="gkid-allergies">3. Alergias del niño</label>
+                        <input type="text" id="gkid-allergies" class="input" value="${esc(editing ? editing.allergies : "")}" placeholder="Ej: Maní, lactosa o ninguna">
+                    </div>
+                    <div class="field">
+                        <label class="label" for="gkid-pickup">4. Quién lo retira (o si se va en la liebre)</label>
+                        <input type="text" id="gkid-pickup" class="input" value="${esc(editing ? editing.pickup : "")}" placeholder="Ej: Mamá o se va en la liebre">
+                    </div>
+                    <div class="field">
+                        <label class="label" for="gkid-comments">5. Otros comentarios</label>
+                        <textarea id="gkid-comments" class="textarea" placeholder="Otros comentarios...">${esc(editing ? editing.comments : "")}</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-emerald btn-full">
+                        ${editing ? "💾 Guardar cambios" : "+ Agregar niño/a"}
+                    </button>
+                </form>
+
+                <div class="card-title">Niños (${store.children.length})</div>
+                <div class="notice" style="margin-bottom: 0;">${rows}</div>
+            `;
+
+            if (editing && editing.familyId) {
+                document.getElementById("gkid-fam").value = editing.familyId;
+            }
+        }
+
+        function beginEditKid(kidId) {
+            gearKidEditId = kidId;
+            renderGearKids();
+        }
+
+        function cancelEditKid() {
+            gearKidEditId = null;
+            renderGearKids();
+        }
+
+        async function onGearSaveKid(e) {
+            e.preventDefault();
+            const familyId = document.getElementById("gkid-fam").value;
+            const fullName = document.getElementById("gkid-name").value.trim();
+            if (!familyId) {
+                showToast("Crea una familia primero");
+                return;
+            }
+            if (!fullName) return;
+
+            const data = {
+                familyId,
+                fullName,
+                phone: document.getElementById("gkid-phone").value.trim(),
+                allergies: document.getElementById("gkid-allergies").value.trim(),
+                pickup: document.getElementById("gkid-pickup").value.trim(),
+                comments: document.getElementById("gkid-comments").value.trim()
+            };
+
+            if (gearKidEditId) {
+                const kid = store.children.find(c => c.id === gearKidEditId);
+                if (kid) Object.assign(kid, data);
+                gearKidEditId = null;
+                showToast(`Perfil de ${fullName} actualizado`);
+            } else {
+                const created = {
+                    id: "kid_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+                    ...data
+                };
+                store.children.push(created);
+                getDayRecord(currentDate, created.id);
+                showToast(`${fullName} agregado`);
+            }
+
+            await pushStoreToCloud();
+            renderGearKids();
+            renderAdminScreen();
+        }
+
+        async function removeKid(kidId) {
+            const kid = store.children.find(c => c.id === kidId);
+            if (!kid) return;
+            if (gearKidEditId === kidId) gearKidEditId = null;
+
+            store.children = store.children.filter(c => c.id !== kidId);
+            Object.keys(store.recordsByDate || {}).forEach(dk => {
+                if (store.recordsByDate[dk] && store.recordsByDate[dk][kidId]) {
+                    delete store.recordsByDate[dk][kidId];
+                }
+            });
+
+            await pushStoreToCloud();
+            renderGearKids();
+            renderAdminScreen();
+            showToast(`Perfil de ${kid.fullName} eliminado`);
+        }
+
+        // c) Exportar CSV por día
+        function renderGearCsv() {
+            const panel = document.getElementById("gpanel-csv");
+            const today = getTodayStr();
+            const daysSet = new Set(Object.keys(store.recordsByDate || {}));
+            daysSet.add(today);
+            daysSet.add(currentDate);
+            const days = Array.from(daysSet).filter(Boolean).sort().reverse();
+
+            panel.innerHTML = `
+                <div class="field">
+                    <label class="label" for="csv-custom-date">Elegir fecha para exportar CSV</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="date" id="csv-custom-date" class="input" value="${esc(currentDate)}">
+                        <button type="button" class="btn btn-emerald" onclick="downloadCsvByDate(document.getElementById('csv-custom-date').value)">
+                            ⬇️ CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card-title" style="margin-top: 14px;">Días disponibles</div>
+                ${days.map(dk => {
+                    const map = (store.recordsByDate && store.recordsByDate[dk]) || {};
+                    const count = Object.values(map).filter(r => r && r.arrived).length;
+                    return `
+                        <div class="list-line" style="background: var(--bg-input); padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 8px;">
+                            <div>
+                                <div style="font-weight: 800; font-size: 0.9rem;">${esc(formatHumanDate(dk))}</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">${esc(dk)} · ${count} llegaron</div>
+                            </div>
+                            <button type="button" class="btn btn-emerald btn-sm" onclick="downloadCsvByDate('${escJs(dk)}')">⬇️ CSV</button>
+                        </div>
+                    `;
+                }).join("")}
+            `;
+        }
+
+        function escCsv(v) {
+            return `"${String(v ?? "").replace(/"/g, '""')}"`;
+        }
+
+        function downloadCsvByDate(dateStr) {
+            const dk = dateStr || getTodayStr();
+            const dayMap = (store.recordsByDate && store.recordsByDate[dk]) || {};
+
+            const headers = [
+                "Fecha",
+                "Familia",
+                "Nombre y apellido completos",
+                "Numero de telefono",
+                "Alergias del nino",
+                "Quien lo retira o liebre",
+                "Otros comentarios",
+                "Llego",
+                "Hora llegada",
+                "Colacion",
+                "Hora colacion",
+                "Retirado",
+                "Hora retiro"
+            ];
+
+            const rows = store.children.map(kid => {
+                const rec = dayMap[kid.id] || {};
+                return [
+                    escCsv(dk),
+                    escCsv(getFamilyTitle(kid.familyId)),
+                    escCsv(kid.fullName),
+                    escCsv(kid.phone),
+                    escCsv(kid.allergies),
+                    escCsv(kid.pickup),
+                    escCsv(kid.comments),
+                    escCsv(rec.arrived ? "SI" : "NO"),
+                    escCsv(rec.arrivedTime || ""),
+                    escCsv(rec.snack ? "SI" : "NO"),
+                    escCsv(rec.snackTime || ""),
+                    escCsv(rec.left ? "SI" : "NO"),
+                    escCsv(rec.leftTime || "")
+                ].join(",");
+            });
+
+            const blob = new Blob(["\uFEFF" + [headers.join(","), ...rows].join("\n")], {
+                type: "text/csv;charset=utf-8;"
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `taller-navidad-${dk}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`CSV descargado: taller-navidad-${dk}.csv`);
+        }
+
+        // d) Ver / probar estado de conexión con Firebase Realtime Database
+        function renderGearCloud() {
+            const panel = document.getElementById("gpanel-cloud");
+            panel.innerHTML = `
+                <div class="notice ${cloudOnline ? "ok" : "warn"}">
+                    <div style="font-weight: 800; margin-bottom: 4px;">
+                        ${cloudOnline ? "☁️ Conectado a Firebase Realtime Database" : "⚡ Modo respaldo local / probando conexión"}
+                    </div>
+                    <div style="font-size: 0.78rem; word-break: break-all;">URL: ${esc(RTDB_BASE_URL)}</div>
+                    <div style="font-size: 0.78rem; margin-top: 4px;">Estado: ${esc(lastCloudSyncText)}</div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <button type="button" class="btn btn-emerald btn-full" onclick="testAndSyncCloud()">
+                        🔄 Probar y sincronizar ahora con la nube
+                    </button>
+                    <button type="button" class="btn btn-ghost btn-full" onclick="pushStoreToCloud().then(() => showToast('Datos enviados a la nube'))">
+                        ☁️ Subir estado actual a Firebase RTDB
+                    </button>
+                </div>
+            `;
+        }
+
+        async function testAndSyncCloud() {
+            showToast("Probando conexión con Firebase RTDB...");
+            await pullStoreFromCloud(false);
+            renderGearCloud();
+        }
+
+        // ---------------------------------------------------------------------
+        // G. MODALES, TOAST Y ARRANQUE
+        // ---------------------------------------------------------------------
+        function openModal(id) {
+            document.getElementById(id).classList.remove("hidden");
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add("hidden");
+            if (id === "modal-detail") detailKidId = null;
+            if (id === "modal-gear") gearKidEditId = null;
+        }
+
+        function onBackdropClick(ev, id) {
+            if (ev.target && ev.target.id === id) {
+                closeModal(id);
+            }
+        }
+
+        let toastTimeout = null;
+        function showToast(msg) {
+            const el = document.getElementById("toast");
+            el.textContent = msg;
+            el.classList.remove("hidden");
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                el.classList.add("hidden");
+            }, 2500);
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            let savedTheme = "dark";
+            try {
+                savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "dark";
+            } catch (_) {}
+            applyTheme(savedTheme);
+
+            loadCacheLocal();
+            startLiveListeners();
+
+            currentDate = getTodayStr();
+            renderFamilySelect();
+            renderTimerDigits();
+            updateSyncLabels();
+
+            if (!restoreSessionIfAny()) {
+                showScreen("auth");
+            }
+        });
+    </script>
+</body>
+</html>
