@@ -84,7 +84,6 @@
       50% { opacity: 1; transform: scale(1.1); }
     }
 
-    /* Columna vertical única centrada para celular */
     .app {
       width: 100%;
       max-width: 420px;
@@ -209,6 +208,12 @@
     #busMap {
       width: 100%;
       height: 100%;
+      position: relative;
+    }
+    #busCanvasMap {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
     .map-fallback-badge {
       position: absolute;
@@ -574,7 +579,7 @@
     const SECRET_NODE = "taller_2026_x9k4m2p8q1";
     const NODE_URL = `${DB_BASE}/${SECRET_NODE}`;
     const ADMIN_PASS = "domeyko2026";
-    const STORAGE_KEY = "taller_navidad_state_v8";
+    const STORAGE_KEY = "taller_navidad_state_v10";
 
     function removeDuplicateContainers() {
       const apps = document.querySelectorAll(".app");
@@ -597,6 +602,7 @@
         note: "",
         lat: -33.415,
         lng: -70.605,
+        lastAttendanceResetSlot: "",
         lastResetSlot: "",
         updatedAt: 0
       },
@@ -632,6 +638,7 @@
           note: "",
           lat: -33.415,
           lng: -70.605,
+          lastAttendanceResetSlot: "",
           lastResetSlot: "",
           updatedAt: 0
         }, s.liebre || {}),
@@ -648,37 +655,58 @@
       return `${y}-${m}-${d}`;
     }
 
-    async function checkDaily1230Reset() {
+    // Reinicio diario de asistencia a las 12:00 PM y de liebre a las 12:30 PM
+    async function checkDailyResets() {
       const now = new Date();
       const minsNow = now.getHours() * 60 + now.getMinutes();
-      const cutoff = 12 * 60 + 30;
-      if (minsNow < cutoff) return;
 
-      const slot = `${todayKey()}_1230`;
-      if (state.liebre && state.liebre.lastResetSlot === slot) return;
-
-      state.liebre.lastResetSlot = slot;
-      state.liebre.tripActive = false;
-      state.liebre.tripState = "En espera";
-
-      const kidPatches = {};
-      Object.values(state.kids).forEach((k) => {
-        if (k.usesBus) {
-          k.busStatus = "Sin marcar";
-          k.busTime = "";
-          kidPatches[k.id] = Object.assign({}, k, { busStatus: "Sin marcar", busTime: "" });
+      // 12:00 PM -> reiniciar lista de asistencia para el día siguiente
+      const attCutoff = 12 * 60;
+      const attSlot = `${todayKey()}_1200`;
+      if (minsNow >= attCutoff && state.liebre.lastAttendanceResetSlot !== attSlot) {
+        state.liebre.lastAttendanceResetSlot = attSlot;
+        const attPatches = {};
+        Object.values(state.kids).forEach((k) => {
+          k.status = "pendiente";
+          attPatches[k.id] = Object.assign({}, k, { status: "pendiente" });
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        await patchSubPath("liebre", {
+          lastAttendanceResetSlot: attSlot,
+          updatedAt: Date.now()
+        });
+        if (Object.keys(attPatches).length > 0) {
+          await patchSubPath("kids", attPatches);
         }
-      });
+      }
 
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      await patchSubPath("liebre", {
-        lastResetSlot: slot,
-        tripActive: false,
-        tripState: "En espera",
-        updatedAt: Date.now()
-      });
-      if (Object.keys(kidPatches).length > 0) {
-        await patchSubPath("kids", kidPatches);
+      // 12:30 PM -> reiniciar embarque de liebre
+      const busCutoff = 12 * 60 + 30;
+      const busSlot = `${todayKey()}_1230`;
+      if (minsNow >= busCutoff && state.liebre.lastResetSlot !== busSlot) {
+        state.liebre.lastResetSlot = busSlot;
+        state.liebre.tripActive = false;
+        state.liebre.tripState = "En espera";
+
+        const kidPatches = {};
+        Object.values(state.kids).forEach((k) => {
+          if (k.usesBus) {
+            k.busStatus = "Sin marcar";
+            k.busTime = "";
+            kidPatches[k.id] = Object.assign({}, k, { busStatus: "Sin marcar", busTime: "" });
+          }
+        });
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        await patchSubPath("liebre", {
+          lastResetSlot: busSlot,
+          tripActive: false,
+          tripState: "En espera",
+          updatedAt: Date.now()
+        });
+        if (Object.keys(kidPatches).length > 0) {
+          await patchSubPath("kids", kidPatches);
+        }
       }
     }
 
@@ -707,11 +735,11 @@
           state = normalizeState(remote);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         }
-        await checkDaily1230Reset();
+        await checkDailyResets();
         setCloudStatus(true, "Nube conectada");
         render();
       } catch (err) {
-        await checkDaily1230Reset();
+        await checkDailyResets();
         setCloudStatus(false, "Modo local (sin conexión nube)");
         render();
       }
@@ -1160,6 +1188,71 @@
 
     document.getElementById("manualFinishTripBtn").addEventListener("click", finalizeTripAndStopGps);
 
+    function drawFallbackCanvasMap(lat, lng) {
+      const container = document.getElementById("busMap");
+      if (!container) return;
+
+      let canvas = document.getElementById("busCanvasMap");
+      if (!canvas) {
+        canvas = document.createElement("canvas");
+        canvas.id = "busCanvasMap";
+        container.appendChild(canvas);
+      }
+
+      const rect = container.getBoundingClientRect();
+      const w = Math.max(280, Math.floor(rect.width || container.clientWidth || 360));
+      const h = Math.max(160, Math.floor(rect.height || container.clientHeight || 205));
+      canvas.width = w;
+      canvas.height = h;
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      ctx.fillStyle = isDark ? "#131b2e" : "#e5eef8";
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.10)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= w; x += 36) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= h; y += 36) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = isDark ? "rgba(10,132,255,0.32)" : "rgba(0,122,255,0.28)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.55);
+      ctx.bezierCurveTo(w * 0.35, h * 0.35, w * 0.65, h * 0.72, w, h * 0.45);
+      ctx.stroke();
+
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+
+      ctx.fillStyle = "rgba(52, 199, 89, 0.20)";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#0a84ff";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 15, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = "16px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("🚌", cx, cy + 1);
+    }
+
     function updateBusMap() {
       const lat = typeof state.liebre.lat === "number" ? state.liebre.lat : -33.415;
       const lng = typeof state.liebre.lng === "number" ? state.liebre.lng : -70.605;
@@ -1173,26 +1266,30 @@
       }
 
       const mapEl = document.getElementById("busMap");
-      if (!mapEl || mapEl.offsetParent === null || typeof L === "undefined") return;
+      if (!mapEl) return;
+
+      drawFallbackCanvasMap(lat, lng);
+
+      if (mapEl.offsetParent === null || typeof L === "undefined") return;
 
       try {
         if (!mapInstance) {
-          mapInstance = L.map("busMap", { zoomControl: true, attributionControl: false }).setView([lat, lng], 14);
+          mapInstance = L.map("busMap", { zoomControl: false, attributionControl: false }).setView([lat, lng], 14);
           const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-          const primaryUrl = isDark
+          const tileUrl = isDark
             ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
             : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
 
-          const primaryLayer = L.tileLayer(primaryUrl, { subdomains: "abcd", maxZoom: 19 });
-          let fallbackMounted = false;
-          primaryLayer.on("tileerror", () => {
-            if (fallbackMounted || !mapInstance) return;
-            fallbackMounted = true;
-            L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
-              maxZoom: 19
-            }).addTo(mapInstance);
+          const layer = L.tileLayer(tileUrl, { subdomains: "abcd", maxZoom: 19 });
+          layer.on("tileload", () => {
+            const fb = document.getElementById("busCanvasMap");
+            if (fb) fb.style.opacity = "0";
           });
-          primaryLayer.addTo(mapInstance);
+          layer.on("tileerror", () => {
+            const fb = document.getElementById("busCanvasMap");
+            if (fb) fb.style.opacity = "1";
+          });
+          layer.addTo(mapInstance);
 
           const icon = L.divIcon({
             className: "",
@@ -1208,8 +1305,10 @@
 
         setTimeout(() => {
           if (mapInstance) mapInstance.invalidateSize();
-        }, 160);
-      } catch (e) {}
+        }, 180);
+      } catch (e) {
+        drawFallbackCanvasMap(lat, lng);
+      }
     }
 
     document.getElementById("logDateInput").value = todayKey();
@@ -1574,7 +1673,7 @@
     loadLocal();
     updateTimerUI();
     pullCloud();
-    setInterval(checkDaily1230Reset, 30000);
+    setInterval(checkDailyResets, 30000);
   </script>
 </body>
 </html>
