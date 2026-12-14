@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Torre de Control - Taller de Navidad</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
     :root {
       --bg: #0a0e17;
@@ -204,22 +203,42 @@
       border: 1px solid var(--border);
       margin-top: 10px;
       background: var(--surface-2);
-    }
-    #busMap {
-      width: 100%;
-      height: 100%;
-      position: relative;
+      touch-action: none;
     }
     #busCanvasMap {
       width: 100%;
       height: 100%;
       display: block;
+      cursor: grab;
+    }
+    #busCanvasMap:active {
+      cursor: grabbing;
+    }
+    .map-zoom-controls {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .map-zoom-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
     }
     .map-fallback-badge {
       position: absolute;
       left: 10px;
       bottom: 10px;
-      z-index: 450;
+      z-index: 10;
       background: var(--surface);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
@@ -227,12 +246,6 @@
       padding: 4px 10px;
       font-size: 0.72rem;
       color: var(--muted);
-    }
-    .bus-pin-emoji {
-      font-size: 26px;
-      line-height: 26px;
-      text-align: center;
-      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
     }
 
     .modal-backdrop {
@@ -310,7 +323,12 @@
         </div>
         <div id="famBusBanner" class="muted">🚌 Liebre: en espera</div>
         <div class="map-shell">
-          <div id="busMap"></div>
+          <canvas id="busCanvasMap"></canvas>
+          <div class="map-zoom-controls">
+            <button id="mapZoomInBtn" class="map-zoom-btn" type="button" title="Acercar">+</button>
+            <button id="mapZoomOutBtn" class="map-zoom-btn" type="button" title="Alejar">−</button>
+            <button id="mapCenterBtn" class="map-zoom-btn" type="button" title="Centrar en la liebre">◎</button>
+          </div>
           <div id="mapCoordsBadge" class="map-fallback-badge">🚌 Ubicación en vivo</div>
         </div>
         <div class="row-actions" style="margin-top:8px;">
@@ -573,13 +591,12 @@
     </div>
   </div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
     const DB_BASE = "https://taller-de-navidad-default-rtdb.firebaseio.com";
     const SECRET_NODE = "taller_2026_x9k4m2p8q1";
     const NODE_URL = `${DB_BASE}/${SECRET_NODE}`;
     const ADMIN_PASS = "domeyko2026";
-    const STORAGE_KEY = "taller_navidad_state_v10";
+    const STORAGE_KEY = "taller_navidad_state_v11";
 
     function removeDuplicateContainers() {
       const apps = document.querySelectorAll(".app");
@@ -612,9 +629,15 @@
 
     let session = { role: null, familyId: null };
     let adminSubTab = "asistencia";
-    let mapInstance = null;
-    let busMarker = null;
     let gpsWatchId = null;
+
+    // Estado interactivo del mapa sin API key
+    let mapZoom = 1;
+    let mapPanX = 0;
+    let mapPanY = 0;
+    let isDraggingMap = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
 
     const bc = ("BroadcastChannel" in window) ? new BroadcastChannel("taller_navidad_sync") : null;
     if (bc) {
@@ -655,12 +678,10 @@
       return `${y}-${m}-${d}`;
     }
 
-    // Reinicio diario de asistencia a las 12:00 PM y de liebre a las 12:30 PM
     async function checkDailyResets() {
       const now = new Date();
       const minsNow = now.getHours() * 60 + now.getMinutes();
 
-      // 12:00 PM -> reiniciar lista de asistencia para el día siguiente
       const attCutoff = 12 * 60;
       const attSlot = `${todayKey()}_1200`;
       if (minsNow >= attCutoff && state.liebre.lastAttendanceResetSlot !== attSlot) {
@@ -680,7 +701,6 @@
         }
       }
 
-      // 12:30 PM -> reiniciar embarque de liebre
       const busCutoff = 12 * 60 + 30;
       const busSlot = `${todayKey()}_1230`;
       if (minsNow >= busCutoff && state.liebre.lastResetSlot !== busSlot) {
@@ -770,12 +790,7 @@
       const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
       themeBtn.textContent = next === "dark" ? "☀️" : "🌙";
-      if (mapInstance) {
-        mapInstance.remove();
-        mapInstance = null;
-        busMarker = null;
-        updateBusMap();
-      }
+      updateBusMap();
     });
 
     const tabFam = document.getElementById("tabFam");
@@ -1188,71 +1203,7 @@
 
     document.getElementById("manualFinishTripBtn").addEventListener("click", finalizeTripAndStopGps);
 
-    function drawFallbackCanvasMap(lat, lng) {
-      const container = document.getElementById("busMap");
-      if (!container) return;
-
-      let canvas = document.getElementById("busCanvasMap");
-      if (!canvas) {
-        canvas = document.createElement("canvas");
-        canvas.id = "busCanvasMap";
-        container.appendChild(canvas);
-      }
-
-      const rect = container.getBoundingClientRect();
-      const w = Math.max(280, Math.floor(rect.width || container.clientWidth || 360));
-      const h = Math.max(160, Math.floor(rect.height || container.clientHeight || 205));
-      canvas.width = w;
-      canvas.height = h;
-
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
-
-      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-      ctx.fillStyle = isDark ? "#131b2e" : "#e5eef8";
-      ctx.fillRect(0, 0, w, h);
-
-      ctx.strokeStyle = isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.10)";
-      ctx.lineWidth = 1;
-      for (let x = 0; x <= w; x += 36) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, h);
-        ctx.stroke();
-      }
-      for (let y = 0; y <= h; y += 36) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(w, y);
-        ctx.stroke();
-      }
-
-      ctx.strokeStyle = isDark ? "rgba(10,132,255,0.32)" : "rgba(0,122,255,0.28)";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(0, h * 0.55);
-      ctx.bezierCurveTo(w * 0.35, h * 0.35, w * 0.65, h * 0.72, w, h * 0.45);
-      ctx.stroke();
-
-      const cx = w * 0.5;
-      const cy = h * 0.5;
-
-      ctx.fillStyle = "rgba(52, 199, 89, 0.20)";
-      ctx.beginPath();
-      ctx.arc(cx, cy, 26, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#0a84ff";
-      ctx.beginPath();
-      ctx.arc(cx, cy, 15, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.font = "16px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("🚌", cx, cy + 1);
-    }
-
+    // Mapa interactivo propio sin API key
     function updateBusMap() {
       const lat = typeof state.liebre.lat === "number" ? state.liebre.lat : -33.415;
       const lng = typeof state.liebre.lng === "number" ? state.liebre.lng : -70.605;
@@ -1262,54 +1213,115 @@
 
       const coordsBadge = document.getElementById("mapCoordsBadge");
       if (coordsBadge) {
-        coordsBadge.textContent = `🚌 ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+        coordsBadge.textContent = `🚌 ${lat.toFixed(4)}, ${lng.toFixed(4)} · ${Math.round(mapZoom * 100)}%`;
       }
 
-      const mapEl = document.getElementById("busMap");
-      if (!mapEl) return;
+      const canvas = document.getElementById("busCanvasMap");
+      if (!canvas) return;
+      const shell = canvas.parentElement;
+      const rect = shell ? shell.getBoundingClientRect() : { width: 360, height: 205 };
+      const w = Math.max(260, Math.floor(rect.width || 360));
+      const h = Math.max(160, Math.floor(rect.height || 205));
+      canvas.width = w;
+      canvas.height = h;
 
-      drawFallbackCanvasMap(lat, lng);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
 
-      if (mapEl.offsetParent === null || typeof L === "undefined") return;
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      ctx.fillStyle = isDark ? "#111827" : "#e6eff8";
+      ctx.fillRect(0, 0, w, h);
 
-      try {
-        if (!mapInstance) {
-          mapInstance = L.map("busMap", { zoomControl: false, attributionControl: false }).setView([lat, lng], 14);
-          const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-          const tileUrl = isDark
-            ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-            : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+      ctx.save();
+      ctx.translate(w * 0.5 + mapPanX, h * 0.5 + mapPanY);
+      ctx.scale(mapZoom, mapZoom);
 
-          const layer = L.tileLayer(tileUrl, { subdomains: "abcd", maxZoom: 19 });
-          layer.on("tileload", () => {
-            const fb = document.getElementById("busCanvasMap");
-            if (fb) fb.style.opacity = "0";
-          });
-          layer.on("tileerror", () => {
-            const fb = document.getElementById("busCanvasMap");
-            if (fb) fb.style.opacity = "1";
-          });
-          layer.addTo(mapInstance);
-
-          const icon = L.divIcon({
-            className: "",
-            html: `<div class="bus-pin-emoji">🚌</div>`,
-            iconSize: [28, 28],
-            iconAnchor: [14, 14]
-          });
-          busMarker = L.marker([lat, lng], { icon }).addTo(mapInstance);
-        } else {
-          mapInstance.setView([lat, lng], mapInstance.getZoom() || 14);
-          if (busMarker) busMarker.setLatLng([lat, lng]);
-        }
-
-        setTimeout(() => {
-          if (mapInstance) mapInstance.invalidateSize();
-        }, 180);
-      } catch (e) {
-        drawFallbackCanvasMap(lat, lng);
+      const step = 38;
+      ctx.strokeStyle = isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.10)";
+      ctx.lineWidth = 1;
+      for (let x = -w * 2; x <= w * 2; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, -h * 2);
+        ctx.lineTo(x, h * 2);
+        ctx.stroke();
       }
+      for (let y = -h * 2; y <= h * 2; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(-w * 2, y);
+        ctx.lineTo(w * 2, y);
+        ctx.stroke();
+      }
+
+      // Calles principales y ruta
+      ctx.strokeStyle = isDark ? "rgba(148,163,184,0.22)" : "rgba(100,116,139,0.26)";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(-w, -24);
+      ctx.lineTo(w, -24);
+      ctx.moveTo(45, -h);
+      ctx.lineTo(45, h);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#0a84ff";
+      ctx.lineWidth = 3.5;
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.6, h * 0.35);
+      ctx.quadraticCurveTo(-20, -10, 0, 0);
+      ctx.quadraticCurveTo(45, 25, w * 0.6, -h * 0.25);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Pin de la liebre
+      ctx.fillStyle = "rgba(52, 199, 89, 0.22)";
+      ctx.beginPath();
+      ctx.arc(0, 0, 26, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#0a84ff";
+      ctx.beginPath();
+      ctx.arc(0, 0, 15, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = "16px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("🚌", 0, 1);
+
+      ctx.restore();
     }
+
+    document.getElementById("mapZoomInBtn").addEventListener("click", () => {
+      mapZoom = Math.min(2.4, Number((mapZoom + 0.25).toFixed(2)));
+      updateBusMap();
+    });
+    document.getElementById("mapZoomOutBtn").addEventListener("click", () => {
+      mapZoom = Math.max(0.65, Number((mapZoom - 0.25).toFixed(2)));
+      updateBusMap();
+    });
+    document.getElementById("mapCenterBtn").addEventListener("click", () => {
+      mapZoom = 1;
+      mapPanX = 0;
+      mapPanY = 0;
+      updateBusMap();
+    });
+
+    const busCanvasEl = document.getElementById("busCanvasMap");
+    busCanvasEl.addEventListener("pointerdown", (e) => {
+      isDraggingMap = true;
+      dragStartX = e.clientX - mapPanX;
+      dragStartY = e.clientY - mapPanY;
+      busCanvasEl.setPointerCapture(e.pointerId);
+    });
+    busCanvasEl.addEventListener("pointermove", (e) => {
+      if (!isDraggingMap) return;
+      mapPanX = e.clientX - dragStartX;
+      mapPanY = e.clientY - dragStartY;
+      updateBusMap();
+    });
+    busCanvasEl.addEventListener("pointerup", () => {
+      isDraggingMap = false;
+    });
 
     document.getElementById("logDateInput").value = todayKey();
     document.getElementById("logDateInput").addEventListener("change", renderDailyLogs);
