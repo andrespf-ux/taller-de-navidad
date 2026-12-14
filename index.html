@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Torre de Control - Taller de Navidad</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --surface-2: #1b2434;
+      --border: #283449;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #ef4444;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --info: #38bdf8;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #dc2626;
+      --accent-2: #16a34a;
+      --warn: #d97706;
+      --info: #0284c7;
+      --shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      padding: 14px 14px 90px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+
+    .cloud-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warn);
+    }
+    .dot.ok { background: var(--accent-2); }
+    .dot.err { background: var(--accent); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .icon-btn {
+      padding: 9px 11px;
+      font-size: 1.05rem;
+      line-height: 1;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-success {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+      color: #052e16;
+    }
+
+    .btn-small {
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      border-radius: 10px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2, .card h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.94rem;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--info);
+      border-color: transparent;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.05rem;
+    }
+
+    .stat span {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .timer-display {
+      font-size: 1.45rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .timer-controls input {
+      width: 64px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+
+    .kid-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .kid-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kid-name-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .badge.allergy {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: var(--accent);
+      color: #fca5a5;
+    }
+
+    [data-theme="light"] .badge.allergy {
+      color: #b91c1c;
+    }
+
+    .status-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .pill {
+      padding: 8px 6px;
+      font-size: 0.8rem;
+      border-radius: 10px;
+      text-align: center;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    .pill.active-llego {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: var(--accent-2);
+      color: var(--accent-2);
+    }
+
+    .pill.active-colacion {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+
+    .pill.active-retirado {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--info);
+      color: var(--info);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .hidden { display: none !important; }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>🎄 Taller de Navidad</h1>
+        <div class="cloud-status">
+          <span id="cloudDot" class="dot"></span>
+          <span id="cloudText">Conectando a la nube...</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="themeBtn" class="icon-btn" title="Cambiar tema">☀️</button>
+        <button id="gearBtn" class="icon-btn hidden" title="Opciones de administración">⚙️</button>
+        <button id="logoutBtn" class="btn-small hidden">Salir</button>
+      </div>
+    </header>
+
+    <!-- LOGIN -->
+    <section id="loginView" class="card">
+      <div class="tabs">
+        <button id="tabFam" class="tab-btn active" type="button">Soy Apoderado</button>
+        <button id="tabAdm" class="tab-btn" type="button">Equipo / Admin</button>
+      </div>
+
+      <form id="famLoginForm">
+        <p class="muted">Ingresa el código de familia que te compartieron para revisar o actualizar los datos de tus niños.</p>
+        <div class="field">
+          <label for="famCodeInput">Código de familia</label>
+          <input id="famCodeInput" type="text" placeholder="Ej: FAM-102" autocomplete="off" required />
+        </div>
+        <button class="btn-primary" type="submit" style="width:100%">Entrar a mi ficha</button>
+      </form>
+
+      <form id="admLoginForm" class="hidden">
+        <p class="muted">Acceso para coordinación del taller.</p>
+        <div class="field">
+          <label for="admPassInput">Clave de administración</label>
+          <input id="admPassInput" type="password" placeholder="Ingresa la clave" required />
+        </div>
+        <button class="btn-primary" type="submit" style="width:100%">Entrar como Admin</button>
+      </form>
+    </section>
+
+    <!-- VISTA FAMILIA -->
+    <section id="familyView" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h2 id="famTitle">Ficha Familiar</h2>
+          <span id="famCodeBadge" class="badge"></span>
+        </div>
+        <p class="muted">Completa o actualiza los 5 datos principales. Los cambios se sincronizan al instante.</p>
+
+        <form id="famProfileForm">
+          <div class="field">
+            <label for="fApoderado">1. Nombre del apoderado/a</label>
+            <input id="fApoderado" type="text" required />
+          </div>
+          <div class="field">
+            <label for="fTelefono">2. Teléfono de contacto / emergencia</label>
+            <input id="fTelefono" type="tel" required />
+          </div>
+          <div class="field">
+            <label for="fRetira">3. Persona(s) autorizada(s) para retirar</label>
+            <input id="fRetira" type="text" required />
+          </div>
+          <div class="field">
+            <label for="fAlergias">4. Alergias o cuidados médicos</label>
+            <input id="fAlergias" type="text" placeholder="Ninguna / detalle" />
+          </div>
+          <div class="field">
+            <label for="fNotas">5. Observaciones adicionales</label>
+            <textarea id="fNotas" rows="2" placeholder="Opcional"></textarea>
+          </div>
+          <button class="btn-success" type="submit" style="width:100%">Guardar ficha familiar</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Niños registrados en esta familia</h3>
+        <div id="famKidsList"></div>
+      </div>
+    </section>
+
+    <!-- VISTA ADMIN -->
+    <section id="adminView" class="hidden">
+      <div class="stats-bar">
+        <div class="stat"><strong id="stTotal">0</strong><span>Total</span></div>
+        <div class="stat"><strong id="stLlego">0</strong><span>Llegaron</span></div>
+        <div class="stat"><strong id="stColacion">0</strong><span>Colación</span></div>
+        <div class="stat"><strong id="stRetirado">0</strong><span>Retirados</span></div>
+      </div>
+
+      <div class="timer-box">
+        <div>
+          <div class="muted" style="font-size:0.74rem;">Temporizador estación</div>
+          <div id="timerDisplay" class="timer-display">15:00</div>
+        </div>
+        <div class="timer-controls">
+          <input id="timerMins" type="number" min="1" max="120" value="15" title="Minutos" />
+          <button id="timerStartBtn" class="btn-small btn-primary">▶</button>
+          <button id="timerResetBtn" class="btn-small">↺</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <input id="searchKid" type="search" placeholder="Buscar niño, familia o alergia..." />
+      </div>
+
+      <div id="adminKidsList"></div>
+    </section>
+  </div>
+
+  <!-- MODAL FICHA NIÑO -->
+  <div id="kidModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="kmTitle" style="margin:0;">Ficha del niño/a</h3>
+        <button id="kmClose" class="btn-small">✕</button>
+      </div>
+      <div id="kmBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL ENGRANAJE ADMIN -->
+  <div id="gearModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="margin:0;">⚙️ Gestión del Taller</h3>
+        <button id="gmClose" class="btn-small">✕</button>
+      </div>
+
+      <div class="card" style="box-shadow:none;">
+        <h3>1. Crear Familia</h3>
+        <form id="newFamForm">
+          <div class="field">
+            <label>Apellido / Nombre familia</label>
+            <input id="nfName" type="text" placeholder="Ej: Familia González" required />
+          </div>
+          <div class="field">
+            <label>Código de acceso familia</label>
+            <input id="nfCode" type="text" placeholder="Ej: GON-26" required />
+          </div>
+          <button class="btn-primary" type="submit" style="width:100%">Crear familia</button>
+        </form>
+      </div>
+
+      <div class="card" style="box-shadow:none;">
+        <h3>2. Agregar Niño/a a Familia</h3>
+        <form id="newKidForm">
+          <div class="field">
+            <label>Familia</label>
+            <select id="nkFamSelect" required></select>
+          </div>
+          <div class="field">
+            <label>Nombre completo del niño/a</label>
+            <input id="nkName" type="text" required />
+          </div>
+          <div class="field">
+            <label>Edad</label>
+            <input id="nkAge" type="number" min="1" max="17" required />
+          </div>
+          <div class="field">
+            <label>Alergia / nota médica (opcional)</label>
+            <input id="nkAllergy" type="text" placeholder="Ej: Maní / Ninguna" />
+          </div>
+          <button class="btn-success" type="submit" style="width:100%">Agregar niño/a</button>
+        </form>
+      </div>
+
+      <div class="card" style="box-shadow:none;margin-bottom:0;">
+        <h3>3. Respaldo y Sincronización</h3>
+        <div class="row-actions">
+          <button id="syncNowBtn" class="btn-small" type="button">🔄 Sincronizar nube</button>
+          <button id="exportCsvBtn" class="btn-small btn-primary" type="button">📥 Exportar CSV</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DB_BASE = "https://taller-de-navidad-default-rtdb.firebaseio.com";
+    const SECRET_NODE = "taller_2026_x9k4m2p8q1";
+    const CLOUD_URL = `${DB_BASE}/${SECRET_NODE}.json`;
+    const ADMIN_PASS = "domeyko2026";
+    const STORAGE_KEY = "taller_navidad_state_v2";
+
+    let state = {
+      families: {},
+      kids: {},
+      updatedAt: 0
+    };
+
+    let session = {
+      role: null,
+      familyId: null
+    };
+
+    const bc = ("BroadcastChannel" in window) ? new BroadcastChannel("taller_navidad_sync") : null;
+    if (bc) {
+      bc.onmessage = (ev) => {
+        if (ev.data && ev.data.type === "STATE_UPDATE") {
+          state = ev.data.state;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          render();
+        }
+      };
+    }
+
+    function setCloudStatus(ok, text) {
+      const dot = document.getElementById("cloudDot");
+      const label = document.getElementById("cloudText");
+      dot.className = "dot " + (ok === true ? "ok" : ok === false ? "err" : "");
+      label.textContent = text;
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            state = {
+              families: parsed.families || {},
+              kids: parsed.kids || {},
+              updatedAt: parsed.updatedAt || 0
+            };
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function pullCloud() {
+      try {
+        setCloudStatus(null, "Sincronizando...");
+        const res = await fetch(CLOUD_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const remote = await res.json();
+        if (remote && typeof remote === "object") {
+          state = {
+            families: remote.families || {},
+            kids: remote.kids || {},
+            updatedAt: remote.updatedAt || Date.now()
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+        setCloudStatus(true, "Nube conectada");
+        render();
+      } catch (err) {
+        setCloudStatus(false, "Modo local (sin conexión nube)");
+        render();
+      }
+    }
+
+    async function pushCloud() {
+      state.updatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (bc) bc.postMessage({ type: "STATE_UPDATE", state });
+      render();
+      try {
+        setCloudStatus(null, "Guardando en nube...");
+        const res = await fetch(CLOUD_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        setCloudStatus(true, "Guardado en nube");
+      } catch (err) {
+        setCloudStatus(false, "Guardado local (error nube)");
+      }
+    }
+
+    // Tema oscuro / claro
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.addEventListener("click", () => {
+      const root = document.documentElement;
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      themeBtn.textContent = next === "dark" ? "☀️" : "🌙";
+    });
+
+    // Tabs login
+    const tabFam = document.getElementById("tabFam");
+    const tabAdm = document.getElementById("tabAdm");
+    const famLoginForm = document.getElementById("famLoginForm");
+    const admLoginForm = document.getElementById("admLoginForm");
+
+    tabFam.addEventListener("click", () => {
+      tabFam.classList.add("active");
+      tabAdm.classList.remove("active");
+      famLoginForm.classList.remove("hidden");
+      admLoginForm.classList.add("hidden");
+    });
+
+    tabAdm.addEventListener("click", () => {
+      tabAdm.classList.add("active");
+      tabFam.classList.remove("active");
+      admLoginForm.classList.remove("hidden");
+      famLoginForm.classList.add("hidden");
+    });
+
+    // Login familia
+    famLoginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await pullCloud();
+      const code = document.getElementById("famCodeInput").value.trim().toUpperCase();
+      const foundId = Object.keys(state.families).find(
+        (id) => (state.families[id].code || "").trim().toUpperCase() === code
+      );
+      if (!foundId) {
+        alert("Código de familia no encontrado. Verifica con los organizadores.");
+        return;
+      }
+      session = { role: "family", familyId: foundId };
+      render();
+    });
+
+    // Login admin
+    admLoginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pass = document.getElementById("admPassInput").value;
+      if (pass !== ADMIN_PASS) {
+        alert("Clave incorrecta.");
+        return;
+      }
+      await pullCloud();
+      session = { role: "admin", familyId: null };
+      render();
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      session = { role: null, familyId: null };
+      document.getElementById("famCodeInput").value = "";
+      document.getElementById("admPassInput").value = "";
+      render();
+    });
+
+    // Guardar perfil familia
+    document.getElementById("famProfileForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (session.role !== "family" || !state.families[session.familyId]) return;
+      const fam = state.families[session.familyId];
+      fam.apoderado = document.getElementById("fApoderado").value.trim();
+      fam.telefono = document.getElementById("fTelefono").value.trim();
+      fam.retira = document.getElementById("fRetira").value.trim();
+      fam.alergias = document.getElementById("fAlergias").value.trim();
+      fam.notas = document.getElementById("fNotas").value.trim();
+      await pushCloud();
+      alert("Ficha familiar guardada y sincronizada.");
+    });
+
+    // Engranaje Admin
+    const gearModal = document.getElementById("gearModal");
+    document.getElementById("gearBtn").addEventListener("click", () => {
+      populateFamSelect();
+      gearModal.classList.add("open");
+    });
+    document.getElementById("gmClose").addEventListener("click", () => gearModal.classList.remove("open"));
+
+    function populateFamSelect() {
+      const sel = document.getElementById("nkFamSelect");
+      sel.innerHTML = "";
+      const ids = Object.keys(state.families);
+      if (ids.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "Primero crea una familia arriba";
+        sel.appendChild(opt);
+        return;
+      }
+      ids.forEach((id) => {
+        const opt = document.createElement("option");
+        opt.value = id;
+        opt.textContent = `${state.families[id].name} (${state.families[id].code})`;
+        sel.appendChild(opt);
+      });
+    }
+
+    document.getElementById("newFamForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("nfName").value.trim();
+      const code = document.getElementById("nfCode").value.trim().toUpperCase();
+      if (!name || !code) return;
+      const exists = Object.values(state.families).some((f) => (f.code || "").toUpperCase() === code);
+      if (exists) {
+        alert("Ese código ya existe. Usa uno distinto.");
+        return;
+      }
+      const id = "fam_" + Date.now();
+      state.families[id] = {
+        id,
+        name,
+        code,
+        apoderado: "",
+        telefono: "",
+        retira: "",
+        alergias: "",
+        notas: ""
+      };
+      document.getElementById("nfName").value = "";
+      document.getElementById("nfCode").value = "";
+      populateFamSelect();
+      await pushCloud();
+    });
+
+    document.getElementById("newKidForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const familyId = document.getElementById("nkFamSelect").value;
+      if (!familyId || !state.families[familyId]) {
+        alert("Selecciona una familia válida.");
+        return;
+      }
+      const name = document.getElementById("nkName").value.trim();
+      const age = document.getElementById("nkAge").value.trim();
+      const allergy = document.getElementById("nkAllergy").value.trim();
+      const id = "kid_" + Date.now();
+      state.kids[id] = {
+        id,
+        familyId,
+        name,
+        age,
+        allergy,
+        status: "pendiente"
+      };
+      document.getElementById("nkName").value = "";
+      document.getElementById("nkAge").value = "";
+      document.getElementById("nkAllergy").value = "";
+      await pushCloud();
+    });
+
+    document.getElementById("syncNowBtn").addEventListener("click", pullCloud);
+
+    // Exportar CSV
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const rows = [["Nino", "Edad", "Estado", "Alergia_Nino", "Familia", "Codigo", "Apoderado", "Telefono", "Autorizado_Retiro", "Alergias_Familia", "Notas"]];
+      Object.values(state.kids).forEach((k) => {
+        const f = state.families[k.familyId] || {};
+        rows.push([
+          k.name || "",
+          k.age || "",
+          k.status || "pendiente",
+          k.allergy || "",
+          f.name || "",
+          f.code || "",
+          f.apoderado || "",
+          f.telefono || "",
+          f.retira || "",
+          f.alergias || "",
+          f.notas || ""
+        ]);
+      });
+      const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `taller_navidad_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Modal ficha niño
+    const kidModal = document.getElementById("kidModal");
+    document.getElementById("kmClose").addEventListener("click", () => kidModal.classList.remove("open"));
+
+    function openKidModal(kidId) {
+      const k = state.kids[kidId];
+      if (!k) return;
+      const f = state.families[k.familyId] || {};
+      document.getElementById("kmTitle").textContent = `${k.name} (${k.age} años)`;
+      document.getElementById("kmBody").innerHTML = `
+        <p><strong>Familia:</strong> ${escapeHtml(f.name || "-")} <span class="badge">${escapeHtml(f.code || "")}</span></p>
+        <p><strong>Estado actual:</strong> ${escapeHtml((k.status || "pendiente").toUpperCase())}</p>
+        <p><strong>Alergia niño/a:</strong> ${escapeHtml(k.allergy || "Ninguna registrada")}</p>
+        <hr style="border:0;border-top:1px solid var(--border);margin:12px 0;" />
+        <p><strong>Apoderado:</strong> ${escapeHtml(f.apoderado || "Sin completar")}</p>
+        <p><strong>Teléfono:</strong> ${f.telefono ? `<a href="tel:${escapeHtml(f.telefono)}" style="color:var(--info);">${escapeHtml(f.telefono)}</a>` : "Sin completar"}</p>
+        <p><strong>Retira:</strong> ${escapeHtml(f.retira || "Sin completar")}</p>
+        <p><strong>Alergias / cuidados familia:</strong> ${escapeHtml(f.alergias || "Ninguna")}</p>
+        <p><strong>Notas:</strong> ${escapeHtml(f.notas || "-")}</p>
+      `;
+      kidModal.classList.add("open");
+    }
+
+    async function toggleKidStatus(kidId, targetStatus) {
+      const k = state.kids[kidId];
+      if (!k) return;
+      k.status = k.status === targetStatus ? "pendiente" : targetStatus;
+      await pushCloud();
+    }
+
+    // Timer con campana Web Audio
+    let timerSeconds = 15 * 60;
+    let timerInterval = null;
+
+    function playBell() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 1.2);
+        gain.gain.setValueAtTime(0.35, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.4);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 1.45);
+      } catch (e) {}
+    }
+
+    function updateTimerUI() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+      const s = String(timerSeconds % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+    }
+
+    document.getElementById("timerStartBtn").addEventListener("click", () => {
+      const btn = document.getElementById("timerStartBtn");
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = "▶";
+        return;
+      }
+      btn.textContent = "⏸";
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerUI();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          btn.textContent = "▶";
+          playBell();
+        }
+      }, 1000);
+    });
+
+    document.getElementById("timerResetBtn").addEventListener("click", () => {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        document.getElementById("timerStartBtn").textContent = "▶";
+      }
+      const mins = Math.max(1, parseInt(document.getElementById("timerMins").value, 10) || 15);
+      timerSeconds = mins * 60;
+      updateTimerUI();
+    });
+
+    document.getElementById("searchKid").addEventListener("input", renderAdmin);
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function render() {
+      const loginView = document.getElementById("loginView");
+      const familyView = document.getElementById("familyView");
+      const adminView = document.getElementById("adminView");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const gearBtn = document.getElementById("gearBtn");
+
+      loginView.classList.add("hidden");
+      familyView.classList.add("hidden");
+      adminView.classList.add("hidden");
+      logoutBtn.classList.add("hidden");
+      gearBtn.classList.add("hidden");
+
+      if (!session.role) {
+        loginView.classList.remove("hidden");
+        return;
+      }
+
+      logoutBtn.classList.remove("hidden");
+
+      if (session.role === "family") {
+        familyView.classList.remove("hidden");
+        renderFamily();
+      } else if (session.role === "admin") {
+        adminView.classList.remove("hidden");
+        gearBtn.classList.remove("hidden");
+        renderAdmin();
+      }
+    }
+
+    function renderFamily() {
+      const fam = state.families[session.familyId];
+      if (!fam) return;
+      document.getElementById("famTitle").textContent = fam.name;
+      document.getElementById("famCodeBadge").textContent = fam.code;
+      document.getElementById("fApoderado").value = fam.apoderado || "";
+      document.getElementById("fTelefono").value = fam.telefono || "";
+      document.getElementById("fRetira").value = fam.retira || "";
+      document.getElementById("fAlergias").value = fam.alergias || "";
+      document.getElementById("fNotas").value = fam.notas || "";
+
+      const list = document.getElementById("famKidsList");
+      const kids = Object.values(state.kids).filter((k) => k.familyId === fam.id);
+      if (kids.length === 0) {
+        list.innerHTML = `<p class="muted">Aún no hay niños asociados a esta ficha.</p>`;
+        return;
+      }
+      list.innerHTML = kids.map((k) => `
+        <div class="kid-row" style="margin-bottom:8px;">
+          <div class="kid-top">
+            <strong>${escapeHtml(k.name)} (${escapeHtml(k.age)} años)</strong>
+            <span class="badge">${escapeHtml((k.status || "pendiente").toUpperCase())}</span>
+          </div>
+          ${k.allergy ? `<span class="badge allergy">⚠️ ${escapeHtml(k.allergy)}</span>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function renderAdmin() {
+      const allKids = Object.values(state.kids);
+      document.getElementById("stTotal").textContent = allKids.length;
+      document.getElementById("stLlego").textContent = allKids.filter((k) => k.status === "llego").length;
+      document.getElementById("stColacion").textContent = allKids.filter((k) => k.status === "colacion").length;
+      document.getElementById("stRetirado").textContent = allKids.filter((k) => k.status === "retirado").length;
+
+      const q = document.getElementById("searchKid").value.trim().toLowerCase();
+      const filtered = allKids.filter((k) => {
+        const f = state.families[k.familyId] || {};
+        const hay = `${k.name} ${k.allergy} ${f.name} ${f.code} ${f.alergias}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      const container = document.getElementById("adminKidsList");
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="card"><p class="muted" style="margin:0;">No hay niños registrados todavía. Usa ⚙️ arriba a la derecha para crear familias y agregar niños.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((k) => {
+        const f = state.families[k.familyId] || {};
+        const hasAllergy = (k.allergy && k.allergy.toLowerCase() !== "ninguna") || (f.alergias && f.alergias.toLowerCase() !== "ninguna");
+        return `
+          <div class="kid-row">
+            <div class="kid-top">
+              <button class="kid-name-btn" type="button" onclick="openKidModal('${k.id}')">
+                <span>${escapeHtml(k.name)}</span>
+                <span class="muted" style="font-weight:400;">(${escapeHtml(k.age)}a)</span>
+              </button>
+              <div style="display:flex;gap:5px;align-items:center;">
+                ${hasAllergy ? `<span class="badge allergy">⚠️ Alergia</span>` : ""}
+                <span class="badge">${escapeHtml(f.name || "Sin fam")}</span>
+              </div>
+            </div>
+            <div class="status-pills">
+              <button type="button" class="pill ${k.status === "llego" ? "active-llego" : ""}" onclick="toggleKidStatus('${k.id}', 'llego')">✅ Llegó</button>
+              <button type="button" class="pill ${k.status === "colacion" ? "active-colacion" : ""}" onclick="toggleKidStatus('${k.id}', 'colacion')">🍎 Colación</button>
+              <button type="button" class="pill ${k.status === "retirado" ? "active-retirado" : ""}" onclick="toggleKidStatus('${k.id}', 'retirado')">🏠 Retirado</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    loadLocal();
+    updateTimerUI();
+    pullCloud();
+  </script>
+</body>
+</html>
