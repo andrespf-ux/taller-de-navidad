@@ -55,7 +55,6 @@
       overflow-x: hidden;
     }
 
-    /* Decoración superior e inferior navideña */
     .ios-garland {
       position: fixed;
       top: 0; left: 0; right: 0;
@@ -101,7 +100,6 @@
       background: linear-gradient(to top, var(--bg), transparent);
     }
 
-    /* Contenedor estrictamente vertical estilo app de celular */
     .app {
       width: 100%;
       max-width: 460px;
@@ -454,7 +452,7 @@
           <span>Ver por dónde va el bus</span>
         </a>
 
-        <a id="waBigBtn" href="https://wa.me/" target="_blank" rel="noopener" class="btn-wa-big">
+        <a id="waBigBtn" href="https://wa.me/56941531319" target="_blank" rel="noopener" class="btn-wa-big">
           <span>💬</span>
           <span>Escribir por WhatsApp al taller</span>
         </a>
@@ -765,14 +763,13 @@
   </div>
 
   <script>
-    // Pon aquí el número de WhatsApp del taller en formato internacional sin signos ni espacios (ej: "56912345678")
-    const WHATSAPP_NUMBER = "";
+    const WHATSAPP_NUMBER = "56941531319";
 
     const DB_BASE = "https://taller-de-navidad-default-rtdb.firebaseio.com";
     const SECRET_NODE = "taller_2026_x9k4m2p8q1";
     const NODE_URL = `${DB_BASE}/${SECRET_NODE}`;
     const ADMIN_PASS = "domeyko2026";
-    const STORAGE_KEY = "taller_navidad_state_v20";
+    const STORAGE_KEY = "taller_navidad_state_v21";
 
     function removeDuplicateContainers() {
       const apps = document.querySelectorAll(".app");
