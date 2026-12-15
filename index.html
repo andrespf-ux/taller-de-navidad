@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Torre de Control - Taller de Navidad</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
     :root {
       --bg: #0a0e17;
@@ -205,16 +204,17 @@
       margin-top: 10px;
       background: var(--surface-2);
     }
-    #busMap {
+    #gmapFrame {
       width: 100%;
       height: 100%;
-      z-index: 2;
+      border: 0;
+      display: block;
     }
     .map-coords-badge {
       position: absolute;
       left: 10px;
       bottom: 10px;
-      z-index: 450;
+      z-index: 10;
       background: var(--surface);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
@@ -223,16 +223,6 @@
       font-size: 0.72rem;
       color: var(--muted);
       pointer-events: none;
-    }
-    .bus-pin-emoji {
-      font-size: 28px;
-      line-height: 28px;
-      text-align: center;
-      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
-    }
-    .leaflet-container {
-      background: var(--surface-2) !important;
-      font-family: inherit !important;
     }
 
     .modal-backdrop {
@@ -310,7 +300,7 @@
         </div>
         <div id="famBusBanner" class="muted">🚌 Liebre: en espera</div>
         <div class="map-shell">
-          <div id="busMap"></div>
+          <iframe id="gmapFrame" src="about:blank" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
           <div id="mapCoordsBadge" class="map-coords-badge">🚌 Ubicación en vivo</div>
         </div>
         <div class="row-actions" style="margin-top:8px;">
@@ -573,13 +563,12 @@
     </div>
   </div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
     const DB_BASE = "https://taller-de-navidad-default-rtdb.firebaseio.com";
     const SECRET_NODE = "taller_2026_x9k4m2p8q1";
     const NODE_URL = `${DB_BASE}/${SECRET_NODE}`;
     const ADMIN_PASS = "domeyko2026";
-    const STORAGE_KEY = "taller_navidad_state_v14";
+    const STORAGE_KEY = "taller_navidad_state_v15";
 
     function removeDuplicateContainers() {
       const apps = document.querySelectorAll(".app");
@@ -612,10 +601,8 @@
 
     let session = { role: null, familyId: null };
     let adminSubTab = "asistencia";
-    let mapInstance = null;
-    let mapTileLayer = null;
-    let busMarker = null;
     let gpsWatchId = null;
+    let lastFramedCoords = "";
 
     const bc = ("BroadcastChannel" in window) ? new BroadcastChannel("taller_navidad_sync") : null;
     if (bc) {
@@ -768,13 +755,7 @@
       const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
       themeBtn.textContent = next === "dark" ? "☀️" : "🌙";
-      if (mapInstance) {
-        mapInstance.remove();
-        mapInstance = null;
-        mapTileLayer = null;
-        busMarker = null;
-      }
-      updateBusMap();
+      updateBusMap(true);
     });
 
     const tabFam = document.getElementById("tabFam");
@@ -826,6 +807,7 @@
     document.getElementById("logoutBtn").addEventListener("click", () => {
       stopGps();
       session = { role: null, familyId: null };
+      lastFramedCoords = "";
       document.getElementById("famCodeInput").value = "";
       document.getElementById("admPassInput").value = "";
       render();
@@ -1187,7 +1169,7 @@
 
     document.getElementById("manualFinishTripBtn").addEventListener("click", finalizeTripAndStopGps);
 
-    function updateBusMap() {
+    function updateBusMap(forceReload = false) {
       const lat = typeof state.liebre.lat === "number" ? state.liebre.lat : -33.415;
       const lng = typeof state.liebre.lng === "number" ? state.liebre.lng : -70.605;
 
@@ -1199,35 +1181,14 @@
         coordsBadge.textContent = `🚌 ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
       }
 
-      const mapEl = document.getElementById("busMap");
-      if (!mapEl || mapEl.offsetParent === null || typeof L === "undefined") return;
+      const iframe = document.getElementById("gmapFrame");
+      if (!iframe || iframe.offsetParent === null) return;
 
-      if (!mapInstance) {
-        mapInstance = L.map("busMap", {
-          zoomControl: true,
-          attributionControl: false
-        }).setView([lat, lng], 15);
-
-        mapTileLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxZoom: 19
-        });
-        mapTileLayer.addTo(mapInstance);
-
-        const icon = L.divIcon({
-          className: "",
-          html: `<div class="bus-pin-emoji">🚌</div>`,
-          iconSize: [30, 30],
-          iconAnchor: [15, 15]
-        });
-        busMarker = L.marker([lat, lng], { icon }).addTo(mapInstance);
-      } else {
-        mapInstance.setView([lat, lng], mapInstance.getZoom() || 15);
-        if (busMarker) busMarker.setLatLng([lat, lng]);
+      const key = `${lat.toFixed(4)},${lng.toFixed(4)}`;
+      if (forceReload || key !== lastFramedCoords) {
+        lastFramedCoords = key;
+        iframe.src = `https://www.google.com/maps?q=${lat},${lng}&z=15&output=embed`;
       }
-
-      setTimeout(() => {
-        if (mapInstance) mapInstance.invalidateSize();
-      }, 200);
     }
 
     document.getElementById("logDateInput").value = todayKey();
