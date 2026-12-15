@@ -118,6 +118,25 @@
     .btn-success { background: var(--green); border-color: transparent; color: #fff; }
     .btn-small { padding: 8px 12px; font-size: 0.78rem; border-radius: 999px; }
 
+    .btn-gmaps-big {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      margin-top: 12px;
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #0a84ff, #0066cc);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 10px 22px rgba(10, 132, 255, 0.32);
+      transition: transform 0.12s ease;
+    }
+    .btn-gmaps-big:active { transform: scale(0.98); }
+
     .card {
       background: var(--surface); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
       border: 1px solid var(--border); border-radius: 24px; padding: 16px;
@@ -136,7 +155,8 @@
     input:focus, select:focus, textarea:focus { outline: 2px solid var(--blue); border-color: transparent; }
 
     .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .admin-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .admin-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 12px; }
+    .admin-nav button { padding: 9px 6px; font-size: 0.76rem; }
     .tab-btn.active { background: var(--blue); border-color: transparent; color: #fff; }
 
     .stats-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 12px; }
@@ -194,36 +214,23 @@
     .pill.active-retirado { background: rgba(10, 132, 255, 0.18); border-color: var(--blue); color: var(--blue); }
     .pill.active-ausente { background: rgba(255, 59, 48, 0.18); border-color: var(--red); color: var(--red); }
 
-    .map-shell {
-      position: relative;
-      width: 100%;
-      height: 225px;
-      border-radius: 20px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      margin-top: 10px;
+    .q-bubble-in {
       background: var(--surface-2);
-    }
-    #gmapFrame {
-      width: 100%;
-      height: 100%;
-      border: 0;
-      display: block;
-    }
-    .map-coords-badge {
-      position: absolute;
-      left: 10px;
-      bottom: 10px;
-      z-index: 10;
-      background: var(--surface);
-      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.72rem;
-      color: var(--muted);
-      pointer-events: none;
+      border-radius: 16px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
     }
+    .q-bubble-reply {
+      margin-top: 8px;
+      background: rgba(52, 199, 89, 0.14);
+      border: 1px solid rgba(52, 199, 89, 0.35);
+      border-radius: 16px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      color: var(--green);
+    }
+    [data-theme="light"] .q-bubble-reply { color: #15803d; }
 
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.58); backdrop-filter: blur(8px);
@@ -294,18 +301,21 @@
     <!-- VISTA FAMILIA -->
     <section id="familyView" class="hidden">
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-          <h2 id="famTitle">Ficha Familiar</h2>
-          <span id="famCodeBadge" class="badge"></span>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <div>
+            <h2 id="famTitle" style="margin:0;">Ficha Familiar</h2>
+            <span id="famCodeBadge" class="badge" style="margin-top:4px;display:inline-block;"></span>
+          </div>
+          <button id="openQuestionsModalBtn" type="button" class="btn-primary btn-small">💬 Preguntas</button>
         </div>
-        <div id="famBusBanner" class="muted">🚌 Liebre: en espera</div>
-        <div class="map-shell">
-          <iframe id="gmapFrame" src="about:blank" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-          <div id="mapCoordsBadge" class="map-coords-badge">🚌 Ubicación en vivo</div>
-        </div>
-        <div class="row-actions" style="margin-top:8px;">
-          <a id="gmapsLink" href="https://www.google.com/maps" target="_blank" rel="noopener" class="muted" style="color:var(--blue);text-decoration:none;font-weight:600;">📍 Ver ubicación en Google Maps</a>
-        </div>
+
+        <div id="famBusBanner" class="muted" style="margin-top:8px;">🚌 Liebre: en espera</div>
+        <div id="famBusCoords" class="muted" style="margin-top:4px;font-size:0.76rem;">Coordenadas: -33.4150, -70.6050</div>
+
+        <a id="gmapsBigBtn" href="https://www.google.com/maps" target="_blank" rel="noopener" class="btn-gmaps-big">
+          <span>🚌</span>
+          <span>Ver por dónde va en Google Maps</span>
+        </a>
       </div>
 
       <div class="card">
@@ -349,7 +359,8 @@
       <div class="admin-nav">
         <button id="navAsistencia" class="tab-btn active" type="button">📋 Asistencia</button>
         <button id="navLiebre" class="tab-btn" type="button">🚌 Liebre</button>
-        <button id="navBitacora" class="tab-btn" type="button">📅 Registro Día</button>
+        <button id="navBitacora" class="tab-btn" type="button">📅 Registro</button>
+        <button id="navPreguntas" class="tab-btn" type="button">💬 Preguntas</button>
       </div>
 
       <!-- SUB-VISTA ASISTENCIA -->
@@ -439,7 +450,36 @@
 
         <div id="dailyLogList"></div>
       </div>
+
+      <!-- SUB-VISTA BANDEJA DE PREGUNTAS ADMIN -->
+      <div id="admTabPreguntas" class="hidden">
+        <div class="card">
+          <h3>💬 Bandeja de Preguntas</h3>
+          <p class="muted" style="margin:0;">Mensajes enviados por los apoderados. Responde y quedará visible en su perfil.</p>
+        </div>
+        <div id="adminQuestionsInbox"></div>
+      </div>
     </section>
+  </div>
+
+  <!-- MODAL PREGUNTAS APODERADO -->
+  <div id="questionsModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="margin:0;">💬 Preguntas al Taller</h3>
+        <button id="qmClose" class="btn-small" type="button">✕</button>
+      </div>
+      <form id="askQuestionForm">
+        <div class="field">
+          <label for="questionTextInput">Escribe tu pregunta</label>
+          <textarea id="questionTextInput" rows="3" placeholder="Ej: ¿A qué hora pasa la liebre hoy? / ¿Debo mandar colación extra?" required></textarea>
+        </div>
+        <button class="btn-primary" type="submit" style="width:100%;">Enviar pregunta</button>
+      </form>
+      <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;" />
+      <h4 style="margin:0 0 8px;font-size:0.9rem;">Mis preguntas y respuestas</h4>
+      <div id="familyQuestionsList"></div>
+    </div>
   </div>
 
   <!-- MODAL FICHA NIÑO -->
@@ -568,7 +608,7 @@
     const SECRET_NODE = "taller_2026_x9k4m2p8q1";
     const NODE_URL = `${DB_BASE}/${SECRET_NODE}`;
     const ADMIN_PASS = "domeyko2026";
-    const STORAGE_KEY = "taller_navidad_state_v15";
+    const STORAGE_KEY = "taller_navidad_state_v17";
 
     function removeDuplicateContainers() {
       const apps = document.querySelectorAll(".app");
@@ -596,13 +636,13 @@
         updatedAt: 0
       },
       dailyLogs: {},
+      questions: {},
       updatedAt: 0
     };
 
     let session = { role: null, familyId: null };
     let adminSubTab = "asistencia";
     let gpsWatchId = null;
-    let lastFramedCoords = "";
 
     const bc = ("BroadcastChannel" in window) ? new BroadcastChannel("taller_navidad_sync") : null;
     if (bc) {
@@ -631,6 +671,7 @@
           updatedAt: 0
         }, s.liebre || {}),
         dailyLogs: s.dailyLogs && typeof s.dailyLogs === "object" ? s.dailyLogs : {},
+        questions: s.questions && typeof s.questions === "object" ? s.questions : {},
         updatedAt: s.updatedAt || Date.now()
       };
     }
@@ -755,7 +796,6 @@
       const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
       themeBtn.textContent = next === "dark" ? "☀️" : "🌙";
-      updateBusMap(true);
     });
 
     const tabFam = document.getElementById("tabFam");
@@ -807,7 +847,6 @@
     document.getElementById("logoutBtn").addEventListener("click", () => {
       stopGps();
       session = { role: null, familyId: null };
-      lastFramedCoords = "";
       document.getElementById("famCodeInput").value = "";
       document.getElementById("admPassInput").value = "";
       render();
@@ -818,9 +857,11 @@
       document.getElementById("navAsistencia").classList.toggle("active", tab === "asistencia");
       document.getElementById("navLiebre").classList.toggle("active", tab === "liebre");
       document.getElementById("navBitacora").classList.toggle("active", tab === "bitacora");
+      document.getElementById("navPreguntas").classList.toggle("active", tab === "preguntas");
 
       document.getElementById("admTabAsistencia").classList.toggle("hidden", tab !== "asistencia");
       document.getElementById("admTabBitacora").classList.toggle("hidden", tab !== "bitacora");
+      document.getElementById("admTabPreguntas").classList.toggle("hidden", tab !== "preguntas");
 
       const showPrep = tab === "liebre" && !state.liebre.tripActive;
       const showTrip = tab === "liebre" && Boolean(state.liebre.tripActive);
@@ -831,6 +872,107 @@
     document.getElementById("navAsistencia").addEventListener("click", () => setAdminSubTab("asistencia"));
     document.getElementById("navLiebre").addEventListener("click", () => setAdminSubTab("liebre"));
     document.getElementById("navBitacora").addEventListener("click", () => setAdminSubTab("bitacora"));
+    document.getElementById("navPreguntas").addEventListener("click", () => setAdminSubTab("preguntas"));
+
+    // Preguntas apoderado <-> bandeja admin
+    const questionsModal = document.getElementById("questionsModal");
+    document.getElementById("openQuestionsModalBtn").addEventListener("click", () => {
+      renderFamilyQuestions();
+      questionsModal.classList.add("open");
+    });
+    document.getElementById("qmClose").addEventListener("click", () => questionsModal.classList.remove("open"));
+
+    document.getElementById("askQuestionForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (session.role !== "family" || !state.families[session.familyId]) return;
+      const fam = state.families[session.familyId];
+      const text = document.getElementById("questionTextInput").value.trim();
+      if (!text) return;
+
+      const qId = "q_" + Date.now();
+      const newQ = {
+        id: qId,
+        familyId: fam.id,
+        familyName: fam.name || "",
+        question: text,
+        askedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        reply: "",
+        repliedAt: ""
+      };
+      state.questions[qId] = newQ;
+      document.getElementById("questionTextInput").value = "";
+      await patchSubPath(`questions/${qId}`, newQ);
+      renderFamilyQuestions();
+    });
+
+    function renderFamilyQuestions() {
+      const box = document.getElementById("familyQuestionsList");
+      if (!box || !session.familyId) return;
+      const mine = Object.values(state.questions)
+        .filter((q) => q.familyId === session.familyId)
+        .sort((a, b) => b.id.localeCompare(a.id));
+
+      if (mine.length === 0) {
+        box.innerHTML = `<p class="muted" style="margin:0;">Aún no has enviado preguntas.</p>`;
+        return;
+      }
+
+      box.innerHTML = mine.map((q) => `
+        <div style="margin-bottom:10px;">
+          <div class="q-bubble-in">
+            <div style="font-size:0.88rem;"><strong>Tú:</strong> ${escapeHtml(q.question)}</div>
+            <div class="muted" style="font-size:0.7rem;margin-top:4px;">Enviada · ${escapeHtml(q.askedAt || "")}</div>
+          </div>
+          ${q.reply
+            ? `<div class="q-bubble-reply">
+                <div><strong>Taller:</strong> ${escapeHtml(q.reply)}</div>
+                <div class="muted" style="font-size:0.7rem;margin-top:4px;">Respondida · ${escapeHtml(q.repliedAt || "")}</div>
+              </div>`
+            : `<div class="muted" style="font-size:0.74rem;margin-top:5px;">⏳ Esperando respuesta del equipo</div>`
+          }
+        </div>
+      `).join("");
+    }
+
+    async function sendAdminReply(qId) {
+      const input = document.getElementById(`replyInput_${qId}`);
+      if (!input || !state.questions[qId]) return;
+      const replyText = input.value.trim();
+      if (!replyText) return;
+      const repliedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const patch = { reply: replyText, repliedAt };
+      Object.assign(state.questions[qId], patch);
+      await patchSubPath(`questions/${qId}`, patch);
+    }
+
+    function renderAdminQuestionsInbox() {
+      const inbox = document.getElementById("adminQuestionsInbox");
+      if (!inbox) return;
+      const allQ = Object.values(state.questions).sort((a, b) => b.id.localeCompare(a.id));
+
+      if (allQ.length === 0) {
+        inbox.innerHTML = `<div class="card"><p class="muted" style="margin:0;">No hay preguntas de apoderados todavía.</p></div>`;
+        return;
+      }
+
+      inbox.innerHTML = allQ.map((q) => {
+        const fam = state.families[q.familyId] || {};
+        return `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <strong>${escapeHtml(q.familyName || fam.name || "Familia")}</strong>
+              <span class="badge">${escapeHtml(q.askedAt || "")}</span>
+            </div>
+            <div class="q-bubble-in" style="margin-bottom:10px;">${escapeHtml(q.question)}</div>
+            ${q.reply ? `<div class="q-bubble-reply" style="margin-bottom:10px;"><strong>Respuesta actual:</strong> ${escapeHtml(q.reply)} <span class="muted">(${escapeHtml(q.repliedAt || "")})</span></div>` : ""}
+            <div class="field" style="margin-bottom:8px;">
+              <input id="replyInput_${q.id}" type="text" placeholder="Escribe tu respuesta..." value="${escapeHtml(q.reply || "")}" />
+            </div>
+            <button type="button" class="btn-small btn-success" onclick="sendAdminReply('${q.id}')">💬 Responder</button>
+          </div>
+        `;
+      }).join("");
+    }
 
     document.getElementById("famProfileForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1169,26 +1311,13 @@
 
     document.getElementById("manualFinishTripBtn").addEventListener("click", finalizeTripAndStopGps);
 
-    function updateBusMap(forceReload = false) {
+    function updateBusLink() {
       const lat = typeof state.liebre.lat === "number" ? state.liebre.lat : -33.415;
       const lng = typeof state.liebre.lng === "number" ? state.liebre.lng : -70.605;
-
-      const gmaps = document.getElementById("gmapsLink");
-      if (gmaps) gmaps.href = `https://www.google.com/maps?q=${lat},${lng}`;
-
-      const coordsBadge = document.getElementById("mapCoordsBadge");
-      if (coordsBadge) {
-        coordsBadge.textContent = `🚌 ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
-      }
-
-      const iframe = document.getElementById("gmapFrame");
-      if (!iframe || iframe.offsetParent === null) return;
-
-      const key = `${lat.toFixed(4)},${lng.toFixed(4)}`;
-      if (forceReload || key !== lastFramedCoords) {
-        lastFramedCoords = key;
-        iframe.src = `https://www.google.com/maps?q=${lat},${lng}&z=15&output=embed`;
-      }
+      const btn = document.getElementById("gmapsBigBtn");
+      if (btn) btn.href = `https://www.google.com/maps?q=${lat},${lng}`;
+      const coords = document.getElementById("famBusCoords");
+      if (coords) coords.textContent = `Coordenadas actuales: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
     }
 
     document.getElementById("logDateInput").value = todayKey();
@@ -1382,7 +1511,7 @@
       if (session.role === "family") {
         familyView.classList.remove("hidden");
         renderFamily();
-        updateBusMap();
+        updateBusLink();
       } else if (session.role === "admin") {
         adminView.classList.remove("hidden");
         gearBtn.classList.remove("hidden");
@@ -1408,6 +1537,10 @@
       if (document.activeElement.id !== "fRetira") document.getElementById("fRetira").value = fam.retira || "";
       if (document.activeElement.id !== "fAlergias") document.getElementById("fAlergias").value = fam.alergias || "";
       if (document.activeElement.id !== "fNotas") document.getElementById("fNotas").value = fam.notas || "";
+
+      if (questionsModal.classList.contains("open")) {
+        renderFamilyQuestions();
+      }
 
       const list = document.getElementById("famKidsList");
       const kids = Object.values(state.kids).filter((k) => k.familyId === fam.id);
@@ -1547,6 +1680,8 @@
         }
       } else if (adminSubTab === "bitacora") {
         renderDailyLogs();
+      } else if (adminSubTab === "preguntas") {
+        renderAdminQuestionsInbox();
       }
     }
 
