@@ -586,7 +586,7 @@
       <div id="admTabLiebrePrep" class="hidden">
         <div class="card">
           <h3>¿Quién se subió a la liebre?</h3>
-          <p class="muted">La lista se reinicia cada día a las <strong>12:30 PM</strong>. Marca quién subió o no subió antes de iniciar.</p>
+          <p class="muted">La lista de la liebre se reinicia cada día a las <strong>12:30 PM</strong>. Marca quién subió o no subió antes de iniciar.</p>
           <div class="field" style="margin-bottom:10px;">
             <input id="searchBusPrep" type="search" placeholder="Buscar niño o familia en la liebre..." />
           </div>
@@ -802,7 +802,7 @@
     const SECRET_NODE = "taller_2026_x9k4m2p8q1";
     const NODE_URL = `${DB_BASE}/${SECRET_NODE}`;
     const ADMIN_PASS = "domeyko2026";
-    const STORAGE_KEY = "taller_navidad_state_v23";
+    const STORAGE_KEY = "taller_navidad_state_v24";
 
     function removeDuplicateContainers() {
       const apps = document.querySelectorAll(".app");
@@ -897,22 +897,31 @@
       const now = new Date();
       const minsNow = now.getHours() * 60 + now.getMinutes();
 
-      const attCutoff = 12 * 60;
-      const attSlot = `${todayKey()}_1200`;
-      if (minsNow >= attCutoff && state.liebre.lastAttendanceResetSlot !== attSlot) {
-        state.liebre.lastAttendanceResetSlot = attSlot;
-        const attPatches = {};
+      // Reinicio a las 12 de la noche (00:00): asistencia, confirmación de venir/no venir y excepciones
+      const midnightCutoff = 0;
+      const midnightSlot = `${todayKey()}_0000`;
+      if (minsNow >= midnightCutoff && state.liebre.lastAttendanceResetSlot !== midnightSlot) {
+        state.liebre.lastAttendanceResetSlot = midnightSlot;
+        Object.keys(openExceptionEditors).forEach((k) => delete openExceptionEditors[k]);
+        const resetPatches = {};
         Object.values(state.kids).forEach((k) => {
-          k.status = "pendiente";
-          attPatches[k.id] = Object.assign({}, k, { status: "pendiente" });
+          const cleaned = Object.assign({}, k, {
+            status: "pendiente",
+            tomorrowStatus: "",
+            tomorrowMarkedAt: "",
+            exceptionNote: "",
+            exceptionUpdatedAt: ""
+          });
+          state.kids[k.id] = cleaned;
+          resetPatches[k.id] = cleaned;
         });
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         await patchSubPath("liebre", {
-          lastAttendanceResetSlot: attSlot,
+          lastAttendanceResetSlot: midnightSlot,
           updatedAt: Date.now()
         });
-        if (Object.keys(attPatches).length > 0) {
-          await patchSubPath("kids", attPatches);
+        if (Object.keys(resetPatches).length > 0) {
+          await patchSubPath("kids", resetPatches);
         }
       }
 
@@ -1273,13 +1282,6 @@
       };
     }
 
-    /*
-      Orden para pasar lista / asistencia:
-      0 = Con excepción / comentario especial (lo más arriba posible para verlo al tiro)
-      1 = Papá confirmó que SÍ viene ("viene") sin excepción
-      2 = Todavía no confirma (sin marcar / pendiente)
-      3 = No va a venir ("no_viene" o estado "ausente") al fondo para no estorbar
-    */
     function attendancePriorityRank(k) {
       const hasException = Boolean(k.exceptionNote && k.exceptionNote.trim());
       const notComing = k.tomorrowStatus === "no_viene" || k.status === "ausente";
