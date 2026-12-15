@@ -136,6 +136,7 @@
     .btn-primary { background: var(--blue); border-color: transparent; color: #fff; }
     .btn-red { background: var(--red); border-color: transparent; color: #fff; }
     .btn-success { background: var(--green); border-color: transparent; color: #fff; }
+    .btn-amber { background: var(--amber); border-color: transparent; color: #111827; }
     .btn-small { padding: 9px 13px; font-size: 0.8rem; border-radius: 999px; }
 
     .hero-login-banner {
@@ -246,6 +247,23 @@
       gap: 8px;
     }
 
+    .exception-box {
+      background: rgba(255, 159, 10, 0.12);
+      border: 1px solid rgba(255, 159, 10, 0.36);
+      border-radius: 20px;
+      padding: 12px 13px;
+    }
+    .exception-alert-strip {
+      background: rgba(255, 159, 10, 0.16);
+      border: 1px solid rgba(255, 159, 10, 0.42);
+      color: var(--amber);
+      border-radius: 14px;
+      padding: 8px 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    [data-theme="light"] .exception-alert-strip { color: #b45309; }
+
     .card {
       position: relative;
       background: var(--surface); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
@@ -309,10 +327,11 @@
       background: var(--surface-2); border: 1px solid var(--border);
     }
     .badge.allergy { background: rgba(255, 59, 48, 0.14); border-color: rgba(255, 59, 48, 0.35); color: var(--red); }
+    .badge.exc { background: rgba(255, 159, 10, 0.18); border-color: rgba(255, 159, 10, 0.45); color: var(--amber); }
     .badge.bus { background: rgba(255, 214, 10, 0.16); border-color: rgba(255, 214, 10, 0.35); color: var(--gold); }
     .badge.tmr-yes { background: rgba(52, 199, 89, 0.16); border-color: rgba(52, 199, 89, 0.38); color: var(--green); }
     .badge.tmr-no { background: rgba(255, 59, 48, 0.16); border-color: rgba(255, 59, 48, 0.38); color: var(--red); }
-    [data-theme="light"] .badge.bus { color: #b45309; }
+    [data-theme="light"] .badge.bus, [data-theme="light"] .badge.exc { color: #b45309; }
 
     .status-banner {
       border-radius: 20px; padding: 14px 15px;
@@ -543,7 +562,7 @@
         </div>
 
         <div class="field">
-          <input id="searchKid" type="search" placeholder="Buscar niño, familia o alergia..." />
+          <input id="searchKid" type="search" placeholder="Buscar niño, familia, alergia o excepción..." />
         </div>
 
         <div id="adminKidsList"></div>
@@ -769,7 +788,7 @@
     const SECRET_NODE = "taller_2026_x9k4m2p8q1";
     const NODE_URL = `${DB_BASE}/${SECRET_NODE}`;
     const ADMIN_PASS = "domeyko2026";
-    const STORAGE_KEY = "taller_navidad_state_v21";
+    const STORAGE_KEY = "taller_navidad_state_v22";
 
     function removeDuplicateContainers() {
       const apps = document.querySelectorAll(".app");
@@ -1182,6 +1201,31 @@
       await patchSubPath(`kids/${kidId}`, patch);
     }
 
+    async function saveKidException(kidId) {
+      const k = state.kids[kidId];
+      const input = document.getElementById(`excInput_${kidId}`);
+      if (!k || !input) return;
+      const note = input.value.trim();
+      const updatedAt = note ? new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+      const patch = {
+        exceptionNote: note,
+        exceptionUpdatedAt: updatedAt
+      };
+      Object.assign(k, patch);
+      await patchSubPath(`kids/${kidId}`, patch);
+    }
+
+    async function clearKidException(kidId) {
+      const k = state.kids[kidId];
+      if (!k) return;
+      const patch = {
+        exceptionNote: "",
+        exceptionUpdatedAt: ""
+      };
+      Object.assign(k, patch);
+      await patchSubPath(`kids/${kidId}`, patch);
+    }
+
     function tomorrowLabelInfo(k) {
       if (k.tomorrowStatus === "viene") {
         return {
@@ -1277,7 +1321,9 @@
           busTime: "",
           status: "pendiente",
           tomorrowStatus: "",
-          tomorrowMarkedAt: ""
+          tomorrowMarkedAt: "",
+          exceptionNote: "",
+          exceptionUpdatedAt: ""
         };
         state.kids[id] = newKid;
         await patchSubPath(`kids/${id}`, newKid);
@@ -1380,12 +1426,12 @@
     document.getElementById("syncNowBtn").addEventListener("click", pullCloud);
 
     document.getElementById("exportCsvBtn").addEventListener("click", () => {
-      const rows = [["Nino", "Estado", "Manana", "Usa_Liebre", "Estado_Liebre", "Hora_Liebre", "Alergia_Nino", "Familia", "Codigo", "Apoderado", "Telefono", "Autorizado_Retiro", "Alergias_Familia", "Notas"]];
+      const rows = [["Nino", "Estado", "Manana", "Excepcion_Hoy", "Usa_Liebre", "Estado_Liebre", "Hora_Liebre", "Alergia_Nino", "Familia", "Codigo", "Apoderado", "Telefono", "Autorizado_Retiro", "Alergias_Familia", "Notas"]];
       Object.values(state.kids).forEach((k) => {
         const f = state.families[k.familyId] || {};
         rows.push([
           k.name || "", k.status || "pendiente", k.tomorrowStatus || "sin_marcar",
-          k.usesBus ? "Si" : "No", k.busStatus || "", k.busTime || "",
+          k.exceptionNote || "", k.usesBus ? "Si" : "No", k.busStatus || "", k.busTime || "",
           k.allergy || "", f.name || "", f.code || "", f.apoderado || "",
           f.telefono || "", f.retira || "", f.alergias || "", f.notas || ""
         ]);
@@ -1417,12 +1463,13 @@
         <p><strong>Familia:</strong> ${escapeHtml(f.name || "-")} <span class="badge">${escapeHtml(f.code || "")}</span></p>
         <p><strong>Estado hoy:</strong> ${escapeHtml((k.status || "pendiente").toUpperCase())}</p>
         <p><strong>Aviso mañana:</strong> <span class="badge ${tmr.cls}">${escapeHtml(tmr.text)}</span></p>
+        <p><strong>Excepción hoy:</strong> ${k.exceptionNote ? `<span class="badge exc">⚠️ ${escapeHtml(k.exceptionNote)} ${k.exceptionUpdatedAt ? "· " + escapeHtml(k.exceptionUpdatedAt) : ""}</span>` : "Sin excepciones"}</p>
         <p><strong>Liebre:</strong> ${k.usesBus ? `Sí (${escapeHtml(k.busStatus || "Sin marcar")} ${k.busTime ? "· " + escapeHtml(k.busTime) : ""})` : "No"}</p>
         <p><strong>Alergia niño/a:</strong> ${escapeHtml(k.allergy || "Ninguna registrada")}</p>
         <hr style="border:0;border-top:1px solid var(--border);margin:12px 0;" />
         <p><strong>Apoderado:</strong> ${escapeHtml(f.apoderado || "Sin completar")}</p>
         <p><strong>Teléfono:</strong> ${f.telefono ? `<a href="tel:${escapeHtml(f.telefono)}" style="color:var(--blue);">${escapeHtml(f.telefono)}</a>` : "Sin completar"}</p>
-        <p><strong>Retira:</strong> ${escapeHtml(f.retira || "Sin completar")}</p>
+        <p><strong>Retira habitual:</strong> ${escapeHtml(f.retira || "Sin completar")}</p>
         <p><strong>Alergias / cuidados familia:</strong> ${escapeHtml(f.alergias || "Ninguna")}</p>
         <p><strong>Notas:</strong> ${escapeHtml(f.notas || "-")}</p>
         <div class="row-actions">
@@ -1575,6 +1622,7 @@
           familyName: f.name || "",
           status: k.status || "pendiente",
           tomorrowStatus: k.tomorrowStatus || "",
+          exceptionNote: k.exceptionNote || "",
           usesBus: Boolean(k.usesBus),
           busStatus: k.busStatus || "",
           busTime: k.busTime || "",
@@ -1596,17 +1644,17 @@
     document.getElementById("exportDayCsvBtn").addEventListener("click", () => {
       const dateKey = document.getElementById("logDateInput").value || todayKey();
       const saved = state.dailyLogs[dateKey];
-      const rows = [["Fecha", "Nino", "Familia", "Asistencia_Estado", "Aviso_Manana", "Usa_Liebre", "Estado_Liebre", "Hora_Liebre", "Devolucion"]];
+      const rows = [["Fecha", "Nino", "Familia", "Asistencia_Estado", "Aviso_Manana", "Excepcion_Hoy", "Usa_Liebre", "Estado_Liebre", "Hora_Liebre", "Devolucion"]];
 
       if (saved && Array.isArray(saved.records)) {
         saved.records.forEach((r) => {
-          rows.push([dateKey, r.name, r.familyName, r.status, r.tomorrowStatus || "", r.usesBus ? "Si" : "No", r.busStatus, r.busTime, r.returnMode]);
+          rows.push([dateKey, r.name, r.familyName, r.status, r.tomorrowStatus || "", r.exceptionNote || "", r.usesBus ? "Si" : "No", r.busStatus, r.busTime, r.returnMode]);
         });
       } else {
         Object.values(state.kids).forEach((k) => {
           const f = state.families[k.familyId] || {};
           const dev = k.usesBus ? (k.busStatus === "Se bajó" ? "Liebre (se bajó)" : (k.busStatus === "Se subió" ? "Liebre (en viaje)" : "No subió a liebre")) : (k.status === "retirado" ? "Retirado / Apoderado" : "Pendiente");
-          rows.push([dateKey, k.name, f.name || "", k.status || "pendiente", k.tomorrowStatus || "", k.usesBus ? "Si" : "No", k.busStatus || "", k.busTime || "", dev]);
+          rows.push([dateKey, k.name, f.name || "", k.status || "pendiente", k.tomorrowStatus || "", k.exceptionNote || "", k.usesBus ? "Si" : "No", k.busStatus || "", k.busTime || "", dev]);
         });
       }
       downloadCsv(rows, `registro_diario_${dateKey}.csv`);
@@ -1640,7 +1688,7 @@
             <div style="margin-top:8px;max-height:190px;overflow-y:auto;font-size:0.82rem;">
               ${recs.map((r) => `
                 <div style="padding:5px 0;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;">
-                  <span><strong>${escapeHtml(r.name)}</strong> (${escapeHtml(r.familyName)})</span>
+                  <span><strong>${escapeHtml(r.name)}</strong> (${escapeHtml(r.familyName)})${r.exceptionNote ? ` · ⚠️ ${escapeHtml(r.exceptionNote)}` : ""}</span>
                   <span class="muted">${escapeHtml(r.status)} · ${escapeHtml(r.returnMode)}${r.busTime ? " " + escapeHtml(r.busTime) : ""}</span>
                 </div>
               `).join("")}
@@ -1806,6 +1854,8 @@
       list.innerHTML = kids.map((k) => {
         const meta = statusBannerMeta(k.status);
         const tmr = tomorrowLabelInfo(k);
+        const activeExcInput = document.activeElement && document.activeElement.id === `excInput_${k.id}`;
+        const currentExcVal = activeExcInput ? document.activeElement.value : (k.exceptionNote || "");
         return `
           <div class="kid-row">
             <div class="kid-top">
@@ -1827,6 +1877,17 @@
               <div class="tomorrow-actions">
                 <button type="button" class="btn-small ${k.tomorrowStatus === "viene" ? "btn-success" : ""}" onclick="setTomorrowAttendance('${k.id}', 'viene')">✅ Viene mañana</button>
                 <button type="button" class="btn-small ${k.tomorrowStatus === "no_viene" ? "btn-red" : ""}" onclick="setTomorrowAttendance('${k.id}', 'no_viene')">❌ No viene mañana</button>
+              </div>
+            </div>
+            <div class="exception-box">
+              <div class="tomorrow-title">
+                <span>⚠️ Excepción o retiro especial hoy</span>
+                ${k.exceptionNote ? `<span class="badge exc">Activa ${k.exceptionUpdatedAt ? "· " + escapeHtml(k.exceptionUpdatedAt) : ""}</span>` : `<span class="muted" style="font-size:0.75rem;">Opcional</span>`}
+              </div>
+              <input id="excInput_${k.id}" type="text" placeholder="Ej: Hoy lo retira la tía Ana a las 13:00 / Hoy no usa liebre" value="${escapeHtml(currentExcVal)}" />
+              <div class="row-actions">
+                <button type="button" class="btn-small btn-amber" onclick="saveKidException('${k.id}')">💾 Guardar excepción</button>
+                ${k.exceptionNote ? `<button type="button" class="btn-small" onclick="clearKidException('${k.id}')">✕ Quitar</button>` : ""}
               </div>
             </div>
             ${k.allergy ? `<span class="badge allergy">⚠️ Alergia: ${escapeHtml(k.allergy)}</span>` : ""}
@@ -1855,7 +1916,7 @@
         const q = document.getElementById("searchKid").value.trim().toLowerCase();
         const filtered = allKids.filter((k) => {
           const f = state.families[k.familyId] || {};
-          return `${k.name} ${k.allergy} ${f.name} ${f.code} ${f.alergias}`.toLowerCase().includes(q);
+          return `${k.name} ${k.allergy} ${k.exceptionNote || ""} ${f.name} ${f.code} ${f.alergias}`.toLowerCase().includes(q);
         });
 
         const container = document.getElementById("adminKidsList");
@@ -1875,13 +1936,15 @@
                   <span>${escapeHtml(k.name)}</span>
                 </button>
                 <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
-                  ${hasAllergy ? `<span class="badge allergy">⚠️</span>` : ""}
+                  ${hasAllergy ? `<span class="badge allergy">⚠️ Alergia</span>` : ""}
+                  ${k.exceptionNote ? `<span class="badge exc">⚠️ Excepción hoy</span>` : ""}
                   <span class="badge ${tmr.cls}">${escapeHtml(tmr.text)}</span>
                   ${k.usesBus ? `<span class="badge bus">🚌 ${escapeHtml(k.busStatus || "Sin marcar")}</span>` : ""}
                   <span class="badge">${escapeHtml(f.name || "Sin fam")}</span>
                   <button type="button" class="btn-small" onclick="openKidForm('${k.id}','${k.familyId}')">✏️</button>
                 </div>
               </div>
+              ${k.exceptionNote ? `<div class="exception-alert-strip">⚠️ Excepción hoy: ${escapeHtml(k.exceptionNote)} ${k.exceptionUpdatedAt ? `(${escapeHtml(k.exceptionUpdatedAt)})` : ""}</div>` : ""}
               <div class="status-pills">
                 <button type="button" class="pill ${k.status === "llego" ? "active-llego" : ""}" onclick="setKidStatus('${k.id}', 'llego')">✅ Llegó</button>
                 <button type="button" class="pill ${k.status === "colacion" ? "active-colacion" : ""}" onclick="setKidStatus('${k.id}', 'colacion')">🍎 Colación</button>
@@ -1916,6 +1979,7 @@
                       <div class="muted" style="font-size:0.76rem;">${escapeHtml(f.name || "")} · <strong>${escapeHtml(k.busStatus || "Sin marcar")}</strong> ${k.busTime ? "· " + escapeHtml(k.busTime) : ""}</div>
                     </div>
                   </div>
+                  ${k.exceptionNote ? `<div class="exception-alert-strip">⚠️ Excepción hoy: ${escapeHtml(k.exceptionNote)}</div>` : ""}
                   <div style="display:flex;gap:6px;">
                     <button type="button" class="btn-small btn-success" style="flex:1;" onclick="markBusBoard('${k.id}', 'Se subió')">✅ Se subió</button>
                     <button type="button" class="btn-small btn-red" style="flex:1;" onclick="markBusBoard('${k.id}', 'No subió')">❌ No subió</button>
@@ -1948,6 +2012,7 @@
                     </div>
                     <button type="button" class="btn-small btn-primary" onclick="markKidDroppedOff('${k.id}')">⬇️ Se bajó</button>
                   </div>
+                  ${k.exceptionNote ? `<div class="exception-alert-strip">⚠️ Excepción hoy: ${escapeHtml(k.exceptionNote)}</div>` : ""}
                 </div>
               `;
             }).join("");
