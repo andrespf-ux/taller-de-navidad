@@ -1292,18 +1292,6 @@
           <label for="kfUsesBus" style="margin:0;">Usa la liebre</label>
         </div>
         <button class="btn-success" type="submit" style="width:100%">Guardar niño/a</button>
-
-        <!-- Sección de eliminación (solo visible al editar un niño existente) -->
-        <div id="kfDeleteSection" class="hidden" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
-          <button id="kfDeletePromptBtn" type="button" class="btn-red" style="width:100%;">🗑️ Eliminar niño/a</button>
-          <div id="kfDeleteConfirmBox" class="hidden" style="margin-top:10px;padding:12px;border-radius:16px;background:var(--red-soft);border:1px solid rgba(193,18,31,0.3);">
-            <p id="kfDeleteConfirmText" style="margin:0 0 10px;font-size:0.84rem;font-weight:700;color:var(--red);"></p>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-              <button id="kfDeleteYesBtn" type="button" class="btn-small btn-red">Sí, eliminar</button>
-              <button id="kfDeleteCancelBtn" type="button" class="btn-small">Cancelar</button>
-            </div>
-          </div>
-        </div>
       </form>
     </div>
   </div>
@@ -2004,55 +1992,58 @@
       }
       if (k.tomorrowStatus === "no_viene") {
         return {
-    // Crear / editar / eliminar niño
+          cls: "tmr-no",
+          text: `📅 Confirmado: NO viene${k.tomorrowMarkedAt ? " · " + k.tomorrowMarkedAt : ""}`
+        };
+      }
+      return {
+        cls: "",
+        text: "📅 Sin confirmar"
+      };
+    }
+
+    // Prioridad de ordenamiento:
+    // 0: Van a venir (tomorrowStatus === "viene")
+    // 1: Con excepción (exceptionNote)
+    // 2: Ya llegaron / plaza / liebre / retirados / bajó
+    // 3: Pendientes (aún no han llegado)
+    // 4: No van a venir (no_viene o ausente)
+    function attendancePriorityRank(k) {
+      const notComing = k.tomorrowStatus === "no_viene" || k.status === "ausente";
+      if (notComing) return 4;
+
+      const confirmedComing = k.tomorrowStatus === "viene";
+      if (confirmedComing) return 0;
+
+      const hasException = Boolean(k.exceptionNote && k.exceptionNote.trim());
+      if (hasException) return 1;
+
+      const activeOrDone = ["llego", "plaza", "se_subio_liebre", "se_bajo_liebre", "retirado"].includes(k.status);
+      if (activeOrDone) return 2;
+
+      return 3;
+    }
+
+    document.getElementById("famProfileForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (session.role !== "family" || !state.families[session.familyId]) return;
+      const fam = state.families[session.familyId];
+      const patch = {
+        apoderado: document.getElementById("fApoderado").value.trim(),
+        telefono: document.getElementById("fTelefono").value.trim(),
+        retira: document.getElementById("fRetira").value.trim(),
+        alergias: document.getElementById("fAlergias").value.trim(),
+        notas: document.getElementById("fNotas").value.trim()
+      };
+      Object.assign(fam, patch);
+      await patchSubPath(`families/${fam.id}`, patch);
+      showToast("✅ Ficha familiar guardada");
+    });
+
+    // Crear / editar niño
     const kidFormModal = document.getElementById("kidFormModal");
     document.getElementById("kfmClose").addEventListener("click", () => kidFormModal.classList.remove("open"));
     document.getElementById("famCreateKidBtn").addEventListener("click", () => openKidForm(null, session.familyId));
-
-    async function deleteKidRecord(kidId) {
-      const k = state.kids[kidId];
-      if (!k) return;
-      const kidName = k.name || "Niño/a";
-      delete state.kids[kidId];
-      delete openExceptionEditors[kidId];
-      state.updatedAt = Date.now();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (bc) bc.postMessage({ type: "STATE_UPDATE", state });
-      kidFormModal.classList.remove("open");
-      kidModal.classList.remove("open");
-      render();
-      try {
-        setCloudStatus(null, "Eliminando en nube...");
-        const res = await fetch(`${NODE_URL}/kids/${kidId}.json`, {
-          method: "DELETE"
-        });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        setCloudStatus(true, "Guardado en nube");
-        showToast(`🗑️ ${kidName} eliminado/a`);
-      } catch (err) {
-        setCloudStatus(false, "Eliminado local (error nube)");
-        showToast(`🗑️ ${kidName} eliminado/a localmente`);
-      }
-    }
-
-    document.getElementById("kfDeletePromptBtn").addEventListener("click", () => {
-      const kidId = document.getElementById("kfId").value;
-      const k = state.kids[kidId];
-      if (!k) return;
-      document.getElementById("kfDeleteConfirmText").textContent =
-        `¿Seguro que quieres eliminar a ${k.name}? Esta acción no se puede deshacer.`;
-      document.getElementById("kfDeleteConfirmBox").classList.remove("hidden");
-    });
-
-    document.getElementById("kfDeleteCancelBtn").addEventListener("click", () => {
-      document.getElementById("kfDeleteConfirmBox").classList.add("hidden");
-    });
-
-    document.getElementById("kfDeleteYesBtn").addEventListener("click", async () => {
-      const kidId = document.getElementById("kfId").value;
-      if (!kidId) return;
-      await deleteKidRecord(kidId);
-    });
 
     function openKidForm(kidId, presetFamilyId) {
       const sel = document.getElementById("kfFamSelect");
@@ -2066,7 +2057,6 @@
 
       const isAdmin = session.role === "admin";
       document.getElementById("kfFamWrap").classList.toggle("hidden", !isAdmin);
-      document.getElementById("kfDeleteConfirmBox").classList.add("hidden");
 
       if (kidId && state.kids[kidId]) {
         const k = state.kids[kidId];
@@ -2076,7 +2066,6 @@
         document.getElementById("kfName").value = k.name || "";
         document.getElementById("kfAllergy").value = k.allergy || "";
         document.getElementById("kfUsesBus").checked = Boolean(k.usesBus);
-        document.getElementById("kfDeleteSection").classList.remove("hidden");
       } else {
         document.getElementById("kfmTitle").textContent = "＋ Crear Niño/a";
         document.getElementById("kfId").value = "";
@@ -2084,7 +2073,6 @@
         document.getElementById("kfName").value = "";
         document.getElementById("kfAllergy").value = "";
         document.getElementById("kfUsesBus").checked = false;
-        document.getElementById("kfDeleteSection").classList.add("hidden");
       }
       kidFormModal.classList.add("open");
     }
@@ -2253,15 +2241,6 @@
     const kidModal = document.getElementById("kidModal");
     document.getElementById("kmClose").addEventListener("click", () => kidModal.classList.remove("open"));
 
-    function promptDeleteFromKidModal(kidId) {
-      const k = state.kids[kidId];
-      const box = document.getElementById("kmDeleteConfirmBox");
-      const txt = document.getElementById("kmDeleteConfirmText");
-      if (!k || !box || !txt) return;
-      txt.textContent = `¿Seguro que quieres eliminar a ${k.name}? Esta acción no se puede deshacer.`;
-      box.classList.remove("hidden");
-    }
-
     function openKidModal(kidId) {
       const k = state.kids[kidId];
       if (!k) return;
@@ -2285,14 +2264,6 @@
         <p><strong>Notas:</strong> ${escapeHtml(f.notas || "-")}</p>
         <div class="row-actions">
           <button type="button" class="btn-small btn-primary" onclick="kidModal.classList.remove('open');openKidForm('${k.id}','${k.familyId}')">✏️ Editar niño/a</button>
-          <button type="button" class="btn-small btn-red" onclick="promptDeleteFromKidModal('${k.id}')">🗑️ Eliminar</button>
-        </div>
-        <div id="kmDeleteConfirmBox" class="hidden" style="margin-top:10px;padding:12px;border-radius:16px;background:var(--red-soft);border:1px solid rgba(193,18,31,0.3);">
-          <p id="kmDeleteConfirmText" style="margin:0 0 10px;font-size:0.84rem;font-weight:700;color:var(--red);"></p>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button type="button" class="btn-small btn-red" onclick="deleteKidRecord('${k.id}')">Sí, eliminar</button>
-            <button type="button" class="btn-small" onclick="document.getElementById('kmDeleteConfirmBox').classList.add('hidden')">Cancelar</button>
-          </div>
         </div>
       `;
       kidModal.classList.add("open");
