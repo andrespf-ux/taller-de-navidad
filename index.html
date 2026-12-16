@@ -802,7 +802,7 @@
     const SECRET_NODE = "taller_2026_x9k4m2p8q1";
     const NODE_URL = `${DB_BASE}/${SECRET_NODE}`;
     const ADMIN_PASS = "domeyko2026";
-    const STORAGE_KEY = "taller_navidad_state_v24";
+    const STORAGE_KEY = "taller_navidad_state_v25";
 
     function removeDuplicateContainers() {
       const apps = document.querySelectorAll(".app");
@@ -830,6 +830,7 @@
         lat: -33.415,
         lng: -70.605,
         lastAttendanceResetSlot: "",
+        lastTomorrowResetSlot: "",
         lastResetSlot: "",
         updatedAt: 0
       },
@@ -871,6 +872,7 @@
           lat: -33.415,
           lng: -70.605,
           lastAttendanceResetSlot: "",
+          lastTomorrowResetSlot: "",
           lastResetSlot: "",
           updatedAt: 0
         }, s.liebre || {}),
@@ -897,7 +899,7 @@
       const now = new Date();
       const minsNow = now.getHours() * 60 + now.getMinutes();
 
-      // Reinicio a las 12 de la noche (00:00): asistencia, confirmación de venir/no venir y excepciones
+      // 1) A las 12 de la noche (00:00): se reinicia asistencia de hoy y excepciones del día
       const midnightCutoff = 0;
       const midnightSlot = `${todayKey()}_0000`;
       if (minsNow >= midnightCutoff && state.liebre.lastAttendanceResetSlot !== midnightSlot) {
@@ -907,8 +909,6 @@
         Object.values(state.kids).forEach((k) => {
           const cleaned = Object.assign({}, k, {
             status: "pendiente",
-            tomorrowStatus: "",
-            tomorrowMarkedAt: "",
             exceptionNote: "",
             exceptionUpdatedAt: ""
           });
@@ -925,6 +925,31 @@
         }
       }
 
+      // 2) A las 4 de la tarde (16:00): se reinicia SOLO lo de "va a venir" / "no va a venir"
+      const afternoonCutoff = 16 * 60;
+      const afternoonSlot = `${todayKey()}_1600`;
+      if (minsNow >= afternoonCutoff && state.liebre.lastTomorrowResetSlot !== afternoonSlot) {
+        state.liebre.lastTomorrowResetSlot = afternoonSlot;
+        const tmrPatches = {};
+        Object.values(state.kids).forEach((k) => {
+          const cleanedTmr = Object.assign({}, k, {
+            tomorrowStatus: "",
+            tomorrowMarkedAt: ""
+          });
+          state.kids[k.id] = cleanedTmr;
+          tmrPatches[k.id] = cleanedTmr;
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        await patchSubPath("liebre", {
+          lastTomorrowResetSlot: afternoonSlot,
+          updatedAt: Date.now()
+        });
+        if (Object.keys(tmrPatches).length > 0) {
+          await patchSubPath("kids", tmrPatches);
+        }
+      }
+
+      // 3) A las 12:30 PM: se reinicia estado de la liebre
       const busCutoff = 12 * 60 + 30;
       const busSlot = `${todayKey()}_1230`;
       if (minsNow >= busCutoff && state.liebre.lastResetSlot !== busSlot) {
